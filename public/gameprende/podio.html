@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GAMEPRENDE – Pódio e Prêmios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --blue-bright: var(--primary);
+      --blue-mid:    var(--academic-blue);
+      --blue-dark:   var(--academic-blue);
+      --black:       var(--background);
+      --black-card:  var(--card);
+      --black-border:#0d1f35;
+      --white:       var(--foreground);
+      --grey:        var(--muted-foreground);
+      --yellow:      #ffd700;
+      --silver:      #c0c0c0;
+      --bronze:      #cd7f32;
+      --green:       #00ffaa;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Rubik', sans-serif;
+      background: var(--black);
+      color: var(--white);
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,170,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,170,255,.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── PARTÍCULAS ── */
+    .particulas {
+      position: fixed; inset: 0; pointer-events: none; z-index: 1;
+      overflow: hidden;
+    }
+    .particula {
+      position: absolute;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      animation: cair linear infinite;
+      opacity: 0;
+    }
+    @keyframes cair {
+      0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: relative; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 48px;
+      border-bottom: 1px solid var(--black-border);
+      flex-wrap: wrap; gap: 12px;
+    }
+    .logo {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 22px; font-weight: 900; letter-spacing: 4px;
+      color: var(--blue-bright);
+      text-shadow: 0 0 20px rgba(0,170,255,.5);
+      text-decoration: none;
+    }
+    .logo span { color: var(--white); }
+
+    /* ── MAIN ── */
+    main {
+      position: relative; z-index: 5;
+      flex: 1; max-width: 920px; width: 100%;
+      margin: 0 auto; padding: 48px 24px 60px;
+    }
+
+    /* ── TÍTULO ── */
+    .page-title {
+      text-align: center; margin-bottom: 52px;
+      animation: fadeDown .6s ease both;
+    }
+    .badge-final {
+      display: inline-block;
+      font-size: 11px; font-weight: 600; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--yellow);
+      border: 1px solid rgba(255,215,0,.5);
+      padding: 6px 18px; border-radius: 20px; margin-bottom: 18px;
+      box-shadow: 0 0 20px rgba(255,215,0,.2);
+      animation: pulsar 2s ease infinite;
+    }
+    @keyframes pulsar {
+      0%, 100% { box-shadow: 0 0 20px rgba(255,215,0,.2); }
+      50%       { box-shadow: 0 0 36px rgba(255,215,0,.5); }
+    }
+    .page-title h1 {
+      font-family: 'Space Mono', sans-serif;
+      font-size: clamp(28px, 5vw, 56px);
+      font-weight: 900; letter-spacing: 3px;
+    }
+    .page-title h1 span { color: var(--yellow); text-shadow: 0 0 28px rgba(255,215,0,.5); }
+    .page-title p { color: var(--grey); font-size: 16px; margin-top: 12px; }
+    .divider { width: 60px; height: 2px; background: var(--yellow); margin: 16px auto 0; }
+
+    /* ── PÓDIO ── */
+    .podio-wrap {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 48px;
+      flex-wrap: wrap;
+    }
+
+    .podio-item {
+      display: flex; flex-direction: column; align-items: center;
+      animation: fadeUp .5s ease both;
+    }
+    .podio-item:nth-child(1) { animation-delay: .2s; }
+    .podio-item:nth-child(2) { animation-delay: .0s; }
+    .podio-item:nth-child(3) { animation-delay: .3s; }
+    .podio-item:nth-child(4) { animation-delay: .4s; }
+
+    /* Troféu / medalha */
+    .podio-trofeu {
+      font-size: 40px; margin-bottom: 8px;
+      filter: drop-shadow(0 0 10px rgba(255,215,0,.4));
+    }
+
+    .podio-comercio-card {
+      background: var(--black-card);
+      border-radius: 10px 10px 0 0;
+      padding: 18px 16px;
+      text-align: center;
+      width: 160px;
+      border: 1px solid var(--black-border);
+      border-bottom: none;
+    }
+    .podio-comercio-card.p1 { border-color: var(--yellow); box-shadow: 0 0 24px rgba(255,215,0,.2); }
+    .podio-comercio-card.p2 { border-color: var(--silver); box-shadow: 0 0 16px rgba(192,192,192,.15); }
+    .podio-comercio-card.p3 { border-color: var(--bronze); box-shadow: 0 0 14px rgba(205,127,50,.15); }
+    .podio-comercio-card.p4 { border-color: var(--blue-mid); }
+
+    .podio-icone { font-size: 28px; margin-bottom: 6px; }
+    .podio-nome {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 11px; letter-spacing: 1px;
+      color: var(--white); margin-bottom: 4px;
+      word-break: break-word;
+    }
+    .podio-tipo { font-size: 12px; color: var(--grey); }
+    .podio-pts {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 18px; font-weight: 900;
+      margin-top: 8px;
+    }
+    .podio-pts.p1 { color: var(--yellow); }
+    .podio-pts.p2 { color: var(--silver); }
+    .podio-pts.p3 { color: var(--bronze); }
+    .podio-pts.p4 { color: var(--blue-bright); }
+
+    /* Coluna do pódio */
+    .podio-coluna {
+      width: 160px;
+      border-radius: 0 0 6px 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Mono', sans-serif;
+      font-size: 22px; font-weight: 900;
+    }
+    .podio-coluna.p1 { height: 100px; background: linear-gradient(180deg, rgba(255,215,0,.2), rgba(255,215,0,.05)); border: 1px solid var(--yellow); border-top: none; color: var(--yellow); }
+    .podio-coluna.p2 { height: 70px;  background: linear-gradient(180deg, rgba(192,192,192,.15), rgba(192,192,192,.03)); border: 1px solid var(--silver); border-top: none; color: var(--silver); }
+    .podio-coluna.p3 { height: 50px;  background: linear-gradient(180deg, rgba(205,127,50,.15), rgba(205,127,50,.03)); border: 1px solid var(--bronze); border-top: none; color: var(--bronze); }
+    .podio-coluna.p4 { height: 36px;  background: rgba(0,102,204,.1); border: 1px solid var(--blue-dark); border-top: none; color: var(--blue-mid); font-size: 16px; }
+
+    /* ── CERTIFICADO 1º LUGAR ── */
+    .certificado-wrap {
+      display: flex; justify-content: center;
+      margin-bottom: 48px;
+      animation: fadeUp .5s .3s ease both;
+    }
+
+    .certificado {
+      background: linear-gradient(135deg, var(--card) 0%, #0d1f35 50%, var(--card) 100%);
+      border: 2px solid var(--yellow);
+      border-radius: 16px;
+      padding: 40px 48px;
+      text-align: center;
+      max-width: 600px; width: 100%;
+      position: relative;
+      box-shadow: 0 0 48px rgba(255,215,0,.15), inset 0 0 48px rgba(255,215,0,.03);
+    }
+
+    /* Cantos decorativos */
+    .certificado::before, .certificado::after {
+      content: '✦';
+      position: absolute;
+      font-size: 20px; color: var(--yellow);
+      opacity: .4;
+    }
+    .certificado::before { top: 16px; left: 20px; }
+    .certificado::after  { bottom: 16px; right: 20px; }
+
+    .cert-topo {
+      font-size: 11px; letter-spacing: 4px;
+      text-transform: uppercase; color: var(--yellow);
+      opacity: .7; margin-bottom: 16px;
+    }
+    .cert-trofeu { font-size: 52px; margin-bottom: 12px; }
+    .cert-titulo {
+      font-family: 'Space Mono', sans-serif;
+      font-size: clamp(18px, 3vw, 26px);
+      font-weight: 900; letter-spacing: 3px;
+      color: var(--yellow);
+      text-shadow: 0 0 20px rgba(255,215,0,.4);
+      margin-bottom: 8px;
+    }
+    .cert-subtitulo {
+      font-size: 14px; color: var(--grey);
+      letter-spacing: 2px; margin-bottom: 20px;
+    }
+    .cert-nome {
+      font-family: 'Space Mono', sans-serif;
+      font-size: clamp(20px, 3.5vw, 30px);
+      font-weight: 900; color: var(--white);
+      margin-bottom: 6px;
+      text-shadow: 0 0 16px rgba(255,255,255,.2);
+    }
+    .cert-tipo { font-size: 15px; color: var(--blue-bright); margin-bottom: 20px; }
+    .cert-linha {
+      width: 80%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--yellow), transparent);
+      margin: 0 auto 20px;
+    }
+    .cert-plataforma {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 13px; letter-spacing: 3px;
+      color: var(--blue-bright);
+    }
+    .cert-plataforma span { color: var(--yellow); }
+    .cert-rodape {
+      font-size: 12px; color: var(--grey);
+      margin-top: 10px; letter-spacing: 1px;
+    }
+
+    /* ── PRÊMIOS ── */
+    .premios-titulo {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 16px; letter-spacing: 3px;
+      color: var(--white); text-align: center;
+      margin-bottom: 24px;
+      animation: fadeUp .5s .4s ease both;
+    }
+    .premios-titulo span { color: var(--yellow); }
+
+    .premios-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px; margin-bottom: 48px;
+    }
+
+    .premio-card {
+      background: var(--black-card);
+      border-radius: 10px;
+      padding: 24px 20px;
+      text-align: center;
+      border: 1px solid var(--black-border);
+      transition: transform .2s, box-shadow .2s;
+      animation: fadeUp .5s ease both;
+    }
+    .premio-card:hover { transform: translateY(-4px); }
+    .premio-card:nth-child(1) { border-color: var(--yellow); box-shadow: 0 0 16px rgba(255,215,0,.1); animation-delay:.1s; }
+    .premio-card:nth-child(2) { border-color: var(--silver); box-shadow: 0 0 12px rgba(192,192,192,.08); animation-delay:.2s; }
+    .premio-card:nth-child(3) { border-color: var(--bronze); box-shadow: 0 0 10px rgba(205,127,50,.08); animation-delay:.3s; }
+    .premio-card:nth-child(4) { border-color: var(--blue-mid); animation-delay:.4s; }
+
+    .premio-pos {
+      font-size: 32px; margin-bottom: 8px;
+    }
+    .premio-lugar {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 13px; letter-spacing: 2px; margin-bottom: 12px;
+    }
+    .premio-lugar.p1 { color: var(--yellow); }
+    .premio-lugar.p2 { color: var(--silver); }
+    .premio-lugar.p3 { color: var(--bronze); }
+    .premio-lugar.p4 { color: var(--blue-bright); }
+
+    .premio-desc {
+      font-size: 14px; color: var(--grey); line-height: 1.6;
+    }
+    .premio-desc strong { color: var(--white); }
+
+    /* ── RESULTADO DO JOGADOR ── */
+    .meu-resultado {
+      background: linear-gradient(135deg, rgba(0,170,255,.08), rgba(0,53,128,.12));
+      border: 1px solid var(--blue-bright);
+      border-radius: 12px;
+      padding: 28px 32px;
+      margin-bottom: 40px;
+      display: flex; align-items: center;
+      justify-content: space-between; flex-wrap: wrap; gap: 20px;
+      animation: fadeUp .5s .5s ease both;
+      box-shadow: 0 0 24px rgba(0,170,255,.1);
+    }
+    .meu-resultado .left { display: flex; align-items: center; gap: 16px; }
+    .meu-resultado .icone { font-size: 36px; }
+    .meu-resultado .nome {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 16px; letter-spacing: 1px; color: var(--white);
+    }
+    .meu-resultado .tipo { font-size: 13px; color: var(--grey); margin-top: 4px; }
+    .meu-resultado .stats {
+      display: flex; gap: 24px; flex-wrap: wrap; text-align: center;
+    }
+    .stat-item .stat-val {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 22px; font-weight: 700; color: var(--blue-bright);
+    }
+    .stat-item .stat-lbl {
+      font-size: 11px; letter-spacing: 1px; color: var(--grey); text-transform: uppercase;
+    }
+
+    /* ── BOTÕES ── */
+    .btn-wrap {
+      text-align: center;
+      animation: fadeUp .5s .6s ease both;
+    }
+    .btn-primary {
+      background: var(--blue-bright); color: var(--black);
+      font-family: 'Space Mono', sans-serif;
+      font-size: 13px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      padding: 15px 36px; border: none; border-radius: 6px;
+      cursor: pointer; text-decoration: none; display: inline-block;
+      margin: 6px;
+      transition: transform .15s, box-shadow .15s;
+      box-shadow: 0 0 20px rgba(0,170,255,.25);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 32px rgba(0,170,255,.5); }
+    .btn-yellow { background: var(--yellow); box-shadow: 0 0 20px rgba(255,215,0,.2); }
+    .btn-yellow:hover { box-shadow: 0 0 32px rgba(255,215,0,.5); }
+    .btn-outline {
+      background: transparent; color: var(--blue-bright);
+      border: 1px solid var(--blue-mid);
+      box-shadow: none;
+    }
+    .btn-outline:hover { background: rgba(0,102,204,.1); box-shadow: none; transform: translateY(-2px); }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative; z-index: 5;
+      text-align: center; padding: 22px;
+      border-top: 1px solid var(--black-border);
+      color: var(--grey); font-size: 13px;
+    }
+    footer span { color: var(--blue-bright); }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+  <script src="db.js"></script>
+<link rel="stylesheet" href="theme.css"/>
+<link rel="icon" href="/assets/favicon.png"/>
+<meta name="description" content="GAMEPRENDE — Aprendizado de Administração, desafios e gestão de negócios."/>
+<meta property="og:title" content="GAMEPRENDE — podio"/>
+<meta property="og:description" content="Aprenda Administração com desafios, gestão e conhecimento aplicado."/>
+<meta property="og:type" content="website"/>
+<meta name="twitter:card" content="summary_large_image"/>
+</head>
+<body>
+
+  <!-- PARTÍCULAS COMEMORATIVAS -->
+  <div class="particulas" id="particulas"></div>
+
+  <!-- HEADER -->
+  <header>
+    <a href="/" class="logo"><img src="/assets/logo.webp" alt="GAMEPRENDE" width="280" height="70"/></a>
+    <span style="font-size:14px;color:var(--grey);">🏆 Resultado Final</span>
+  </header>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- TÍTULO -->
+    <div class="page-title">
+      <div class="badge-final">🏆 Jogo Encerrado</div>
+      <h1>PÓDIO <span>FINAL</span></h1>
+      <p>Parabéns a todos os participantes do GAMEPRENDE!</p>
+      <div class="divider"></div>
+    </div>
+
+    <!-- PÓDIO -->
+    <div class="podio-wrap" id="podioWrap"></div>
+
+    <!-- CERTIFICADO 1º LUGAR -->
+    <div class="certificado-wrap">
+      <div class="certificado" id="certificado">
+        <div class="cert-topo">✦ Certificado Oficial ✦</div>
+        <div class="cert-trofeu">🏆</div>
+        <div class="cert-titulo">MELHOR JOGADOR</div>
+        <div class="cert-subtitulo">do GAMEPRENDE</div>
+        <div class="cert-nome" id="certNome">—</div>
+        <div class="cert-tipo" id="certTipo">—</div>
+        <div class="cert-linha"></div>
+        <div class="cert-plataforma">GAME<span>PRENDE</span></div>
+        <div class="cert-rodape">Plataforma de Administração Gamificada · 2024</div>
+      </div>
+    </div>
+
+    <!-- PRÊMIOS -->
+    <div class="premios-titulo">🎁 PRÊMIOS POR <span>COLOCAÇÃO</span></div>
+    <div class="premios-grid">
+      <div class="premio-card">
+        <div class="premio-pos">🥇</div>
+        <div class="premio-lugar p1">1º LUGAR</div>
+        <div class="premio-desc">
+          <strong>Troféu GAMEPRENDE</strong><br/>
+          Certificado de Melhor Jogador<br/>
+          Destaque na plataforma
+        </div>
+      </div>
+      <div class="premio-card">
+        <div class="premio-pos">🥈</div>
+        <div class="premio-lugar p2">2º LUGAR</div>
+        <div class="premio-desc">
+          <strong>Medalha de Prata</strong><br/>
+          Certificado de Excelência<br/>
+          Menção honrosa
+        </div>
+      </div>
+      <div class="premio-card">
+        <div class="premio-pos">🥉</div>
+        <div class="premio-lugar p3">3º LUGAR</div>
+        <div class="premio-desc">
+          <strong>Medalha de Bronze</strong><br/>
+          Certificado de Destaque<br/>
+          Reconhecimento especial
+        </div>
+      </div>
+      <div class="premio-card">
+        <div class="premio-pos">🏅</div>
+        <div class="premio-lugar p4">4º LUGAR</div>
+        <div class="premio-desc">
+          <strong>Menção Honrosa</strong><br/>
+          Certificado de Participação<br/>
+          Parabéns pelo esforço!
+        </div>
+      </div>
+    </div>
+
+    <!-- MEU RESULTADO -->
+    <div class="meu-resultado" id="meuResultado">
+      <div class="left">
+        <div class="icone" id="meuIcone">🏢</div>
+        <div>
+          <div class="nome" id="meuNome">—</div>
+          <div class="tipo" id="meuTipoRes">—</div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat-item">
+          <div class="stat-val" id="statPontos">0</div>
+          <div class="stat-lbl">Pontos</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val" id="statLucro">—</div>
+          <div class="stat-lbl">Resultado</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val" id="statPos">—</div>
+          <div class="stat-lbl">Posição</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTÕES -->
+    <div class="btn-wrap">
+      <button class="btn-primary btn-yellow" onclick="window.print()">🖨️ IMPRIMIR CERTIFICADO</button>
+      <a href="/" class="btn-primary">🏠 TELA INICIAL</a>
+      <a href="comercio.html" class="btn-primary btn-outline" onclick="reiniciarJogo()">🔄 JOGAR NOVAMENTE</a>
+    </div>
+
+  </main>
+
+  <footer>© 2024 <span>GAMEPRENDE</span> — Plataforma de Administração Gamificada</footer>
+
+  <script>
+    const user = DB.getUsuarioLogado();
+    if (!user) { window.location.href = 'login.html'; }
+    const comercio = DB.getComercio() || {};
+    const meusPontos = comercio.pontos || 0;
+    const lucro = comercio.lucro || 0;
+
+    // ── DADOS DO PÓDIO (simulado + jogador) ──
+    const nomesComercios = [
+      {nome:'Mercado Estrela',   icone:'🛒', tipo:'Mercado',        pts: meusPontos + 45},
+      {nome:'Café do Porto',     icone:'☕', tipo:'Restaurante',     pts: meusPontos + 30},
+      {nome:'Tech Vision',       icone:'💻', tipo:'Tecnologia',      pts: meusPontos + 12},
+      {nome:'Farmácia Saúde+',   icone:'💊', tipo:'Farmácia',        pts: meusPontos - 5},
+    ];
+
+    // Inserir o jogador e reordenar
+    const lista = [
+      ...nomesComercios,
+      { nome: comercio.nome || 'Meu Comércio', icone: comercio.icone || '🏢', tipo: comercio.tipo || 'Comércio', pts: meusPontos, eu: true }
+    ].sort((a, b) => b.pts - a.pts);
+
+    const minhaPos = lista.findIndex(c => c.eu) + 1;
+
+    // ── PÓDIO (top 4) ──
+    const podioWrap = document.getElementById('podioWrap');
+    const ordemVisual = [1, 0, 2, 3]; // visual: 2º, 1º, 3º, 4º
+    const classes  = ['p2','p1','p3','p4'];
+    const trofeus  = ['🥈','🥇','🥉','🏅'];
+    const alturas  = ['70px','100px','50px','36px'];
+
+    ordemVisual.forEach((rankIdx, visualIdx) => {
+      const item = lista[rankIdx];
+      if (!item) return;
+      const cls = classes[visualIdx];
+
+      const div = document.createElement('div');
+      div.className = 'podio-item';
+      div.innerHTML = `
+        <div class="podio-trofeu">${trofeus[visualIdx]}</div>
+        <div class="podio-comercio-card ${cls}">
+          <div class="podio-icone">${escapeHTML(item.icone)}</div>
+          <div class="podio-nome">${escapeHTML(item.nome)}${item.eu ? '<br/><span style="font-size:10px;color:var(--blue-bright)">◀ VOCÊ</span>' : ''}</div>
+          <div class="podio-tipo">${escapeHTML(item.tipo)}</div>
+          <div class="podio-pts ${cls}">${item.pts} pts</div>
+        </div>
+        <div class="podio-coluna ${cls}">${rankIdx + 1}º</div>
+      `;
+      podioWrap.appendChild(div);
+    });
+
+    // ── CERTIFICADO (1º lugar) ──
+    const campeao = lista[0];
+    document.getElementById('certNome').textContent = campeao.icone + ' ' + campeao.nome;
+    document.getElementById('certTipo').textContent = campeao.tipo + ' · ' + campeao.pts + ' pontos';
+
+    // ── MEU RESULTADO ──
+    document.getElementById('meuIcone').textContent  = comercio.icone || '🏢';
+    document.getElementById('meuNome').textContent   = comercio.nome || 'Meu Comércio';
+    document.getElementById('meuTipoRes').textContent = comercio.tipo || '—';
+    document.getElementById('statPontos').textContent = meusPontos;
+    document.getElementById('statLucro').textContent  = lucro > 0 ? '📈 Lucro' : '📉 Prejuízo';
+    document.getElementById('statPos').textContent    = minhaPos + 'º';
+
+    // ── PARTÍCULAS COMEMORATIVAS ──
+    const cores = ['#ffd700','var(--primary)','#00ffaa','var(--foreground)','#ff6699'];
+    const container = document.getElementById('particulas');
+    for (let i = 0; i < 50; i++) {
+      const p = document.createElement('div');
+      p.className = 'particula';
+      p.style.left            = Math.random() * 100 + 'vw';
+      p.style.background      = cores[Math.floor(Math.random() * cores.length)];
+      p.style.width           = (Math.random() * 8 + 4) + 'px';
+      p.style.height          = p.style.width;
+      p.style.animationDelay  = (Math.random() * 5) + 's';
+      p.style.animationDuration = (Math.random() * 4 + 4) + 's';
+      container.appendChild(p);
+    }
+
+    // ── REINICIAR JOGO ──
+    function reiniciarJogo() {
+      DB.salvarComercio(null); // limpa comércio na nuvem
+      sessionStorage.removeItem('voltarRodada');
+    }
+  </script>
+
+<script src="visual.js" defer></script>
+</body>
+</html>

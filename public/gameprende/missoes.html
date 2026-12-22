@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GAMEPRENDE – Missões</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --blue-bright: var(--primary);
+      --blue-mid:    var(--academic-blue);
+      --blue-dark:   var(--academic-blue);
+      --black:       var(--background);
+      --black-card:  var(--card);
+      --black-border:#0d1f35;
+      --white:       var(--foreground);
+      --grey:        var(--muted-foreground);
+      --yellow:      #ffd700;
+      --green:       #00ffaa;
+      --red:         #ff4466;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Rubik', sans-serif;
+      background: var(--black); color: var(--white);
+      min-height: 100vh; display: flex; flex-direction: column;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,170,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,170,255,.04) 1px, transparent 1px);
+      background-size: 40px 40px; pointer-events: none; z-index: 0;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: relative; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 48px; border-bottom: 1px solid var(--black-border);
+      flex-wrap: wrap; gap: 12px;
+    }
+    .logo {
+      font-family: 'Space Mono', sans-serif; font-size: 22px;
+      font-weight: 900; letter-spacing: 4px; color: var(--blue-bright);
+      text-shadow: 0 0 20px rgba(0,170,255,.5); text-decoration: none;
+    }
+    .logo span { color: var(--white); }
+    .hud { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
+    .hud-item { text-align: center; }
+    .hud-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--grey); display: block; }
+    .hud-value { font-family: 'Space Mono', sans-serif; font-size: 18px; font-weight: 700; color: var(--blue-bright); }
+    .hud-value.xp { color: var(--yellow); }
+    .hud-value.cash { color: var(--green); }
+    .back-link {
+      color: var(--grey); font-size: 13px; font-weight: 600;
+      letter-spacing: 1px; text-decoration: none; transition: color .2s;
+    }
+    .back-link:hover { color: var(--blue-bright); }
+
+    /* ── MAIN ── */
+    main {
+      position: relative; z-index: 5; flex: 1;
+      max-width: 900px; width: 100%; margin: 0 auto;
+      padding: 44px 24px 70px;
+    }
+
+    .page-title { text-align: center; margin-bottom: 40px; animation: fadeDown .5s ease both; }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--blue-bright);
+      border: 1px solid rgba(0,170,255,.4); padding: 6px 18px; border-radius: 20px; margin-bottom: 16px;
+    }
+    .page-title h1 {
+      font-family: 'Space Mono', sans-serif; font-size: clamp(24px, 4vw, 42px);
+      font-weight: 900; letter-spacing: 3px;
+    }
+    .page-title h1 span { color: var(--blue-bright); }
+    .page-title p { color: var(--grey); font-size: 15px; margin-top: 10px; }
+    .divider { width: 60px; height: 2px; background: var(--blue-bright); margin: 16px auto 0; }
+
+    /* ── HUB DE MISSÕES ── */
+    .missoes-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 22px;
+    }
+    .missao-card {
+      background: var(--black-card); border: 1px solid var(--black-border);
+      border-radius: 12px; padding: 26px 24px; position: relative;
+      transition: border-color .2s, transform .2s, box-shadow .2s;
+      animation: fadeUp .45s ease both;
+    }
+    .missao-card.disponivel { cursor: pointer; }
+    .missao-card.disponivel:hover { border-color: var(--blue-mid); transform: translateY(-4px); box-shadow: 0 8px 32px rgba(0,102,204,.2); }
+    .missao-card.concluida { border-color: var(--green); background: rgba(0,255,170,.04); }
+    .missao-card.bloqueada { opacity: .45; cursor: not-allowed; }
+
+    .missao-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+    .missao-icon { font-size: 34px; }
+    .missao-status {
+      font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 20px; border: 1px solid;
+    }
+    .missao-status.disponivel { color: var(--blue-bright); border-color: var(--blue-mid); }
+    .missao-status.concluida  { color: var(--green);       border-color: var(--green); }
+    .missao-status.bloqueada  { color: var(--grey);        border-color: var(--black-border); }
+
+    .missao-fase {
+      font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--grey); margin-bottom: 4px;
+    }
+    .missao-card h3 {
+      font-family: 'Space Mono', sans-serif; font-size: 15px; letter-spacing: 1px;
+      color: var(--white); margin-bottom: 10px;
+    }
+    .missao-card p { font-size: 13.5px; color: var(--grey); line-height: 1.6; margin-bottom: 16px; }
+    .missao-recompensa {
+      display: flex; gap: 16px; font-size: 12px; color: var(--grey);
+      border-top: 1px solid var(--black-border); padding-top: 12px;
+    }
+    .missao-recompensa span { color: var(--white); font-weight: 700; }
+
+    /* ── VIEW DA MISSÃO (intro / pergunta / resultado) ── */
+    #missaoView { display: none; }
+
+    .missao-header {
+      display: flex; align-items: center; gap: 14px; margin-bottom: 24px;
+      animation: fadeDown .4s ease both;
+    }
+    .missao-header .icon-big { font-size: 40px; }
+    .missao-header .titulos .fase { font-size: 11px; letter-spacing: 2px; color: var(--blue-bright); text-transform: uppercase; }
+    .missao-header .titulos h2 { font-family: 'Space Mono', sans-serif; font-size: 20px; letter-spacing: 1px; color: var(--white); }
+
+    .story-box {
+      background: rgba(0,102,204,.08); border: 1px solid rgba(0,170,255,.2);
+      border-left: 4px solid var(--blue-bright); border-radius: 8px;
+      padding: 22px 26px; margin-bottom: 28px; font-size: 16px; line-height: 1.7;
+      color: var(--white); animation: fadeUp .4s ease both;
+    }
+
+    .progresso-missao {
+      display: flex; gap: 8px; margin-bottom: 24px; justify-content: center;
+    }
+    .progresso-dot {
+      width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Mono', sans-serif; font-size: 11px; font-weight: 700;
+      border: 2px solid var(--black-border); color: var(--grey); transition: all .3s;
+    }
+    .progresso-dot.atual  { border-color: var(--blue-bright); color: var(--blue-bright); box-shadow: 0 0 10px rgba(0,170,255,.3); }
+    .progresso-dot.certa  { border-color: var(--green); background: rgba(0,255,170,.15); color: var(--green); }
+    .progresso-dot.errada { border-color: var(--red);   background: rgba(255,68,102,.15); color: var(--red); }
+
+    .questao-card {
+      background: var(--black-card); border: 1px solid var(--black-border);
+      border-radius: 12px; padding: 30px; margin-bottom: 22px; animation: fadeUp .4s ease both;
+    }
+    .questao-enunciado { font-size: 17px; line-height: 1.7; color: var(--white); margin-bottom: 26px; }
+    .alternativas { display: flex; flex-direction: column; gap: 12px; }
+    .alt-btn {
+      background: rgba(0,170,255,.04); border: 1px solid var(--black-border);
+      border-radius: 8px; padding: 15px 18px; text-align: left; cursor: pointer;
+      font-family: 'Rubik', sans-serif; font-size: 15px; color: var(--white);
+      transition: border-color .2s, background .2s, transform .15s;
+    }
+    .alt-btn:hover:not(:disabled) { border-color: var(--blue-mid); background: rgba(0,102,204,.1); transform: translateX(4px); }
+    .alt-btn:disabled { cursor: default; }
+    .alt-btn.correta { border-color: var(--green); background: rgba(0,255,170,.12); color: var(--green); }
+    .alt-btn.errada  { border-color: var(--red);   background: rgba(255,68,102,.12); color: var(--red); }
+
+    .feedback-box {
+      margin-top: 20px; padding: 16px 20px; border-radius: 8px;
+      background: rgba(0,170,255,.05); border: 1px solid var(--black-border);
+      font-size: 14px; color: var(--grey); line-height: 1.6; display: none;
+    }
+    .feedback-box.show { display: block; }
+    .feedback-box strong { color: var(--white); }
+
+    /* ── RESULTADO ── */
+    .resultado-box {
+      background: var(--black-card); border: 1px solid var(--black-border);
+      border-radius: 12px; padding: 40px; text-align: center;
+      animation: fadeUp .5s ease both;
+    }
+    .resultado-icon { font-size: 56px; margin-bottom: 16px; }
+    .resultado-box h2 {
+      font-family: 'Space Mono', sans-serif; font-size: 22px; letter-spacing: 2px;
+      color: var(--white); margin-bottom: 8px;
+    }
+    .resultado-box .acertos { color: var(--grey); font-size: 15px; margin-bottom: 26px; }
+    .resultado-recompensas { display: flex; justify-content: center; gap: 40px; margin-bottom: 30px; flex-wrap: wrap; }
+    .rec-item { text-align: center; }
+    .rec-val { font-family: 'Space Mono', sans-serif; font-size: 26px; font-weight: 900; }
+    .rec-val.xp { color: var(--yellow); }
+    .rec-val.cash { color: var(--green); }
+    .rec-lbl { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--grey); margin-top: 4px; }
+    .pratica-aviso { font-size: 13px; color: var(--grey); margin-bottom: 20px; }
+
+    /* ── BTN ── */
+    .btn-primary {
+      background: var(--blue-bright); color: var(--black);
+      font-family: 'Space Mono', sans-serif; font-size: 13px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase; padding: 14px 36px;
+      border: none; border-radius: 6px; cursor: pointer; text-decoration: none;
+      display: inline-block; transition: transform .15s, box-shadow .15s;
+      box-shadow: 0 0 20px rgba(0,170,255,.3);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 36px rgba(0,170,255,.55); }
+    .btn-secundario {
+      background: transparent; color: var(--grey);
+      font-family: 'Space Mono', sans-serif; font-size: 12px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase; padding: 13px 30px;
+      border: 1px solid var(--black-border); border-radius: 6px; cursor: pointer;
+      margin-right: 12px; transition: border-color .2s, color .2s;
+    }
+    .btn-secundario:hover { border-color: var(--blue-mid); color: var(--blue-bright); }
+    .btn-wrap { text-align: center; }
+
+    footer {
+      position: relative; z-index: 5; text-align: center; padding: 22px;
+      border-top: 1px solid var(--black-border); color: var(--grey); font-size: 13px;
+    }
+    footer span { color: var(--blue-bright); }
+
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeUp    { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+  <script src="db.js"></script>
+  <script src="niveis.js"></script>
+<link rel="stylesheet" href="theme.css"/>
+<link rel="icon" href="/assets/favicon.png"/>
+<meta name="description" content="GAMEPRENDE — Aprendizado de Administração, desafios e gestão de negócios."/>
+<meta property="og:title" content="GAMEPRENDE — missoes"/>
+<meta property="og:description" content="Aprenda Administração com desafios, gestão e conhecimento aplicado."/>
+<meta property="og:type" content="website"/>
+<meta name="twitter:card" content="summary_large_image"/>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <a href="/" class="logo"><img src="/assets/logo.webp" alt="GAMEPRENDE" width="280" height="70"/></a>
+    <div class="hud">
+      <div class="hud-item">
+        <span class="hud-label">Nível</span>
+        <span class="hud-value" id="hudNivel">—</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">XP</span>
+        <span class="hud-value xp" id="hudXp">0</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Caixa</span>
+        <span class="hud-value cash" id="hudCaixa">R$ 0</span>
+      </div>
+      <a href="gestao.html" class="back-link">🏪 Gestão</a>
+      <a href="rodadas.html" class="back-link">← Voltar às Rodadas</a>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- HUB -->
+    <div id="hub">
+      <div class="page-title">
+        <div class="badge">🎯 Missões por Matéria</div>
+        <h1>ESCOLHA SUA <span>FASE</span></h1>
+        <p>Cada matéria vira uma missão prática do seu comércio. Complete em ordem para desbloquear a próxima!</p>
+        <div class="divider"></div>
+      </div>
+      <div class="missoes-grid" id="missoesGrid"></div>
+    </div>
+
+    <!-- VIEW DA MISSÃO -->
+    <div id="missaoView">
+
+      <div class="missao-header">
+        <div class="icon-big" id="mvIcon">🏢</div>
+        <div class="titulos">
+          <div class="fase" id="mvFase">Fase 1</div>
+          <h2 id="mvTitulo">—</h2>
+        </div>
+      </div>
+
+      <!-- INTRO -->
+      <div id="mvIntro">
+        <div class="story-box" id="mvHistoria">—</div>
+        <div class="btn-wrap">
+          <button class="btn-secundario" onclick="voltarHub()">← Voltar</button>
+          <button class="btn-primary" onclick="iniciarPerguntas()">INICIAR MISSÃO →</button>
+        </div>
+      </div>
+
+      <!-- PERGUNTAS -->
+      <div id="mvPerguntas" style="display:none;">
+        <div class="progresso-missao" id="mvProgresso"></div>
+        <div class="questao-card">
+          <div class="questao-enunciado" id="mvEnunciado">—</div>
+          <div class="alternativas" id="mvAlternativas"></div>
+          <div class="feedback-box" id="mvFeedback"></div>
+        </div>
+        <div class="btn-wrap" id="mvBtnProxima" style="display:none;">
+          <button class="btn-primary" onclick="proximaPergunta()">PRÓXIMA →</button>
+        </div>
+      </div>
+
+      <!-- RESULTADO -->
+      <div id="mvResultado" style="display:none;">
+        <div class="resultado-box">
+          <div class="resultado-icon" id="resIcone">🏆</div>
+          <h2 id="resTitulo">MISSÃO CONCLUÍDA!</h2>
+          <div class="acertos" id="resAcertos">—</div>
+          <div class="pratica-aviso" id="resPratica" style="display:none;">⚡ Modo prática — sem recompensas extras nesta repetição.</div>
+          <div class="resultado-recompensas">
+            <div class="rec-item">
+              <div class="rec-val xp" id="resXp">+0</div>
+              <div class="rec-lbl">XP Ganho</div>
+            </div>
+            <div class="rec-item">
+              <div class="rec-val cash" id="resCash">+R$ 0</div>
+              <div class="rec-lbl">Caixa</div>
+            </div>
+          </div>
+          <button class="btn-primary" onclick="concluirMissao()">VOLTAR ÀS MISSÕES →</button>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <footer>© 2024 <span>GAMEPRENDE</span> — Plataforma de Administração Gamificada</footer>
+
+  <script>
+    // ── AUTENTICAÇÃO ──
+    const user = DB.getUsuarioLogado();
+    if (!user) { window.location.href = 'login.html'; }
+    let comercio = DB.getComercio() || {};
+
+    // ── GARANTE CAMPOS NOVOS (compatível com comércios já existentes) ──
+    if (comercio.xp === undefined) comercio.xp = 0;
+    if (comercio.caixa === undefined) comercio.caixa = 0;
+    if (!Array.isArray(comercio.missoesCompletas)) comercio.missoesCompletas = [];
+
+    // ── BANCO DE MISSÕES ──
+    const MISSOES = [
+      {
+        id: 'contabilidade',
+        fase: 'Fase 1',
+        materia: 'Contabilidade',
+        icone: '📒',
+        titulo: 'O ABC do Caixa',
+        historia: 'Sua empresa vem faturando bem, mas no fim do mês você nunca sabe ao certo se sobrou dinheiro. Antes de tomar qualquer decisão, é hora de organizar as contas.',
+        recompensa: { xp: 100, dinheiro: 1800 },
+        perguntas: [
+          {
+            enunciado: 'Sua empresa faturou R$ 5.000 e teve R$ 3.200 de despesas no mês. Qual foi o lucro?',
+            alternativas: ['R$ 1.200', 'R$ 1.800', 'R$ 2.200', 'R$ 3.200'],
+            correta: 1,
+            feedback: 'Lucro = Receita − Despesas = 5.000 − 3.200 = R$ 1.800. Esse é o cálculo mais básico e mais importante da gestão financeira.'
+          },
+          {
+            enunciado: 'Se você quiser enxergar tudo que o negócio possui (dinheiro, estoque, equipamentos) e tudo que ele deve, qual documento resume isso?',
+            alternativas: ['Uma lista de fornecedores', 'O balanço patrimonial, que mostra bens, dívidas e o valor real do negócio', 'Uma planilha de preços', 'Um cadastro de clientes'],
+            correta: 1,
+            feedback: 'O balanço patrimonial é como uma fotografia do negócio: mostra tudo que você tem de valor (ativo) e tudo que deve (passivo).'
+          },
+          {
+            enunciado: 'O que são as "despesas fixas" de um comércio?',
+            alternativas: ['Gastos que variam conforme as vendas', 'Gastos que se repetem todo mês independente das vendas, como aluguel', 'Impostos pagos só no fim do ano', 'Salário de funcionários temporários'],
+            correta: 1,
+            feedback: 'Despesas fixas existem todo mês, independente de quanto a empresa vende — por isso é essencial saber o total delas: é o mínimo que você precisa faturar para não ter prejuízo.'
+          }
+        ]
+      },
+      {
+        id: 'marketing',
+        fase: 'Fase 2',
+        materia: 'Marketing',
+        icone: '📣',
+        titulo: 'Onde Investir os R$ 500',
+        historia: 'O caixa está mais folgado este mês e você separou R$ 500 para divulgar o negócio. Mas gastar mal esse dinheiro pode significar zero retorno.',
+        recompensa: { xp: 100, dinheiro: 500 },
+        perguntas: [
+          {
+            enunciado: 'Você tem R$ 500 para investir em publicidade este mês. Qual estratégia tende a trazer melhor retorno com esse orçamento?',
+            alternativas: [
+              'Investir tudo em um outdoor na avenida',
+              'Dividir entre anúncios segmentados no Instagram e impulsionamento de stories com promoção',
+              'Guardar o dinheiro e não investir em nada',
+              'Imprimir 5.000 panfletos e distribuir aleatoriamente'
+            ],
+            correta: 1,
+            feedback: 'Anúncios segmentados alcançam exatamente quem tem mais chance de comprar, e custam muito menos que mídia tradicional. É a opção com melhor retorno para um orçamento pequeno.'
+          },
+          {
+            enunciado: 'Você não tem dinheiro para divulgar para todo mundo. Como se chama o grupo específico de pessoas com mais chance de comprar o que você vende?',
+            alternativas: ['Todos os moradores da cidade', 'Público-alvo — o grupo com mais chance de comprar', 'Os concorrentes do bairro', 'Os fornecedores'],
+            correta: 1,
+            feedback: 'Conhecer bem o público-alvo evita jogar dinheiro fora com propaganda para quem nunca vai comprar de você.'
+          },
+          {
+            enunciado: 'Um consultor disse que falta "branding" à sua loja. O que é isso na prática?',
+            alternativas: [
+              'Uma técnica de desconto progressivo',
+              'A gestão da marca: criar uma identidade visual, nome e valores que as pessoas reconheçam e confiem',
+              'O controle de estoque e reposição',
+              'O cálculo de impostos'
+            ],
+            correta: 1,
+            feedback: 'Branding é a imagem que sua marca constrói na cabeça das pessoas. Negócio com marca forte cobra mais, fideliza mais e perde menos para a concorrência.'
+          }
+        ]
+      },
+      {
+        id: 'matematica',
+        fase: 'Fase 3',
+        materia: 'Matemática Financeira',
+        icone: '📊',
+        titulo: 'À Vista ou a Prazo?',
+        historia: 'Um fornecedor oferece duas condições de pagamento para o próximo pedido. Escolher errado pode custar caro — ou deixar dinheiro na mesa.',
+        recompensa: { xp: 100, dinheiro: 300 },
+        perguntas: [
+          {
+            enunciado: 'O fornecedor oferece 10% de desconto para pagamento à vista, ou o valor cheio em 30 dias. Se você tem o dinheiro disponível agora, qual opção costuma ser mais vantajosa?',
+            alternativas: [
+              'Pagar à vista com desconto, sempre',
+              'Pagar em 30 dias, sempre',
+              'Depende: comparar o desconto com o que esse dinheiro renderia se aplicado até o vencimento',
+              'Pedir ainda mais prazo, é sempre melhor'
+            ],
+            correta: 2,
+            feedback: 'Se o desconto à vista (10%) for maior do que o rendimento que o dinheiro teria em 30 dias aplicado, vale mais a pena pagar à vista. Esse raciocínio se chama custo de oportunidade.'
+          },
+          {
+            enunciado: 'Você pagou R$ 50 por um produto e vendeu por R$ 70. Quanto você lucrou nessa venda?',
+            alternativas: ['R$ 10', 'R$ 20', 'R$ 30', 'R$ 120'],
+            correta: 1,
+            feedback: 'Lucro é a diferença entre o que você recebeu e o que pagou: 70 − 50 = R$ 20.'
+          },
+          {
+            enunciado: 'Seu comércio fatura R$ 5.000/mês e tem despesas de R$ 3.200. Qual é a margem de lucro?',
+            alternativas: ['20%', '28%', '36%', '42%'],
+            correta: 2,
+            feedback: 'Lucro = 5.000 − 3.200 = 1.800. Margem = (1.800 ÷ 5.000) × 100 = 36%.'
+          }
+        ]
+      },
+      {
+        id: 'sociologia',
+        fase: 'Fase 4',
+        materia: 'Sociologia do Trabalho',
+        icone: '🏭',
+        titulo: 'Cuidando de Quem Trabalha com Você',
+        historia: 'Seu negócio cresceu e agora você tem funcionários. Como você trata sua equipe afeta diretamente o resultado do comércio.',
+        recompensa: { xp: 100, dinheiro: 200 },
+        perguntas: [
+          {
+            enunciado: 'Um funcionário produz valor durante 10 horas, mas só é pago por 6. Esse "valor extra" que fica com o dono tem um nome. Qual é?',
+            alternativas: ['Hora extra paga', 'Mais-valia — a diferença entre o valor que o trabalhador cria e o salário que recebe', 'O lucro do próprio trabalhador', 'Imposto sobre produção'],
+            correta: 1,
+            feedback: 'Marx chamou de mais-valia o valor gerado pelo trabalhador além do seu salário. Entender isso ajuda a pensar nas relações de trabalho dentro do seu próprio negócio.'
+          },
+          {
+            enunciado: 'Um funcionário recebe salário todo mês, mas não tem FGTS, não acumula INSS e não tem férias pagas. Como chamamos esse tipo de situação trabalhista?',
+            alternativas: ['Trabalho formal com todos os direitos garantidos', 'Trabalho informal — sem registro, sem proteção da CLT', 'Trabalho em empresa pública', 'Estágio remunerado com bolsa'],
+            correta: 1,
+            feedback: 'Trabalho informal deixa o funcionário sem proteção — e deixa quem contrata exposto a riscos trabalhistas no futuro.'
+          },
+          {
+            enunciado: 'Um gerente humilha uma funcionária na frente dos colegas toda semana e faz ameaças repetidas de demissão. Esse comportamento sistemático tem um nome no direito trabalhista. Qual?',
+            alternativas: ['Elogio excessivo', 'Assédio moral — condutas abusivas e repetidas que degradam o ambiente de trabalho', 'Aumento de salário atrasado', 'Oferta de treinamentos não solicitados'],
+            correta: 1,
+            feedback: 'Assédio moral é crime e gera processos sérios. Além do sofrimento humano, significa clima ruim, perda de talentos e prejuízo para o negócio.'
+          }
+        ]
+      }
+    ];
+
+    // ── ESTADO ──
+    let missaoAtual = null;
+    let perguntaIndex = 0;
+    let acertos = 0;
+    let respostasDadas = [];
+    let modoPratica = false;
+
+    // ── HUD ──
+    function atualizarHud() {
+      document.getElementById('hudXp').textContent = comercio.xp;
+      document.getElementById('hudCaixa').textContent = 'R$ ' + comercio.caixa.toLocaleString('pt-BR');
+      const n = getNivel(comercio.xp);
+      document.getElementById('hudNivel').textContent = n.icone + ' ' + n.nome;
+    }
+
+    // ── RENDER HUB ──
+    function renderHub() {
+      const grid = document.getElementById('missoesGrid');
+      grid.innerHTML = '';
+      MISSOES.forEach((m, i) => {
+        const concluida = comercio.missoesCompletas.includes(m.id);
+        const anteriorConcluida = i === 0 || comercio.missoesCompletas.includes(MISSOES[i - 1].id);
+        const bloqueada = !concluida && !anteriorConcluida;
+
+        const statusClasse = concluida ? 'concluida' : bloqueada ? 'bloqueada' : 'disponivel';
+        const statusTexto  = concluida ? '✔ Concluída' : bloqueada ? '🔒 Bloqueada' : 'Disponível';
+
+        const card = document.createElement('div');
+        card.className = 'missao-card ' + statusClasse;
+        card.style.animationDelay = (i * 0.08) + 's';
+        card.innerHTML = `
+          <div class="missao-top">
+            <div class="missao-icon">${m.icone}</div>
+            <div class="missao-status ${statusClasse}">${statusTexto}</div>
+          </div>
+          <div class="missao-fase">${m.fase} · ${m.materia}</div>
+          <h3>${m.titulo}</h3>
+          <p>${m.historia}</p>
+          <div class="missao-recompensa">
+            <div>🏆 <span>+${m.recompensa.xp} XP</span></div>
+            <div>💰 <span>+R$ ${m.recompensa.dinheiro.toLocaleString('pt-BR')}</span></div>
+          </div>
+        `;
+        if (!bloqueada) card.onclick = () => abrirMissao(m.id);
+        grid.appendChild(card);
+      });
+    }
+
+    // ── ABRIR MISSÃO ──
+    function abrirMissao(id) {
+      missaoAtual = MISSOES.find(m => m.id === id);
+      modoPratica = comercio.missoesCompletas.includes(id);
+      perguntaIndex = 0;
+      acertos = 0;
+      respostasDadas = [];
+
+      document.getElementById('hub').style.display = 'none';
+      document.getElementById('missaoView').style.display = 'block';
+      document.getElementById('mvIntro').style.display = 'block';
+      document.getElementById('mvPerguntas').style.display = 'none';
+      document.getElementById('mvResultado').style.display = 'none';
+
+      document.getElementById('mvIcon').textContent = missaoAtual.icone;
+      document.getElementById('mvFase').textContent = missaoAtual.fase + ' · ' + missaoAtual.materia;
+      document.getElementById('mvTitulo').textContent = missaoAtual.titulo;
+      document.getElementById('mvHistoria').textContent = missaoAtual.historia + (modoPratica ? ' (Modo prática — você já concluiu esta missão.)' : '');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function voltarHub() {
+      document.getElementById('missaoView').style.display = 'none';
+      document.getElementById('hub').style.display = 'block';
+    }
+
+    // ── PERGUNTAS ──
+    function iniciarPerguntas() {
+      document.getElementById('mvIntro').style.display = 'none';
+      document.getElementById('mvPerguntas').style.display = 'block';
+      renderProgresso();
+      mostrarPergunta();
+    }
+
+    function renderProgresso() {
+      const wrap = document.getElementById('mvProgresso');
+      wrap.innerHTML = '';
+      missaoAtual.perguntas.forEach((_, i) => {
+        const dot = document.createElement('div');
+        let cls = 'progresso-dot';
+        if (i === perguntaIndex) cls += ' atual';
+        else if (respostasDadas[i] === true) cls += ' certa';
+        else if (respostasDadas[i] === false) cls += ' errada';
+        dot.className = cls;
+        dot.textContent = i + 1;
+        wrap.appendChild(dot);
+      });
+    }
+
+    function mostrarPergunta() {
+      const p = missaoAtual.perguntas[perguntaIndex];
+      document.getElementById('mvEnunciado').textContent = p.enunciado;
+      document.getElementById('mvFeedback').className = 'feedback-box';
+      document.getElementById('mvFeedback').textContent = '';
+      document.getElementById('mvBtnProxima').style.display = 'none';
+
+      const altWrap = document.getElementById('mvAlternativas');
+      altWrap.innerHTML = '';
+      p.alternativas.forEach((alt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'alt-btn';
+        btn.textContent = alt;
+        btn.onclick = () => responder(i);
+        altWrap.appendChild(btn);
+      });
+      renderProgresso();
+    }
+
+    function responder(i) {
+      const p = missaoAtual.perguntas[perguntaIndex];
+      const botoes = document.querySelectorAll('#mvAlternativas .alt-btn');
+      botoes.forEach((b, idx) => {
+        b.disabled = true;
+        if (idx === p.correta) b.classList.add('correta');
+        else if (idx === i) b.classList.add('errada');
+      });
+
+      const acertou = i === p.correta;
+      respostasDadas[perguntaIndex] = acertou;
+      if (acertou) acertos++;
+
+      const fb = document.getElementById('mvFeedback');
+      fb.innerHTML = (acertou ? '<strong>✔ Correto!</strong> ' : '<strong>✘ Quase!</strong> ') + p.feedback;
+      fb.className = 'feedback-box show';
+
+      document.getElementById('mvBtnProxima').style.display = 'block';
+      renderProgresso();
+    }
+
+    function proximaPergunta() {
+      if (perguntaIndex < missaoAtual.perguntas.length - 1) {
+        perguntaIndex++;
+        mostrarPergunta();
+      } else {
+        mostrarResultado();
+      }
+    }
+
+    // ── RESULTADO ──
+    function mostrarResultado() {
+      document.getElementById('mvPerguntas').style.display = 'none';
+      document.getElementById('mvResultado').style.display = 'block';
+
+      const total = missaoAtual.perguntas.length;
+      document.getElementById('resAcertos').textContent = `Você acertou ${acertos} de ${total} perguntas.`;
+
+      let xpGanho = 0, cashGanho = 0;
+      if (!modoPratica) {
+        const proporcao = acertos / total;
+        xpGanho = Math.round(missaoAtual.recompensa.xp * proporcao);
+        cashGanho = Math.round((missaoAtual.recompensa.dinheiro * proporcao) / 10) * 10;
+      }
+
+      document.getElementById('resXp').textContent = '+' + xpGanho;
+      document.getElementById('resCash').textContent = '+R$ ' + cashGanho.toLocaleString('pt-BR');
+      document.getElementById('resPratica').style.display = modoPratica ? 'block' : 'none';
+      document.getElementById('resIcone').textContent = acertos === total ? '🏆' : acertos > 0 ? '🎖️' : '💪';
+      document.getElementById('resTitulo').textContent = acertos === total ? 'MISSÃO PERFEITA!' : 'MISSÃO CONCLUÍDA!';
+
+      // guarda para uso no clique de "concluir"
+      missaoAtual._xpGanho = xpGanho;
+      missaoAtual._cashGanho = cashGanho;
+    }
+
+    // ── CONCLUIR E SALVAR ──
+    async function concluirMissao() {
+      if (!modoPratica) {
+        comercio.xp += missaoAtual._xpGanho;
+        comercio.caixa += missaoAtual._cashGanho;
+        if (!comercio.missoesCompletas.includes(missaoAtual.id)) {
+          comercio.missoesCompletas.push(missaoAtual.id);
+        }
+        try {
+          await DB.salvarComercio(comercio);
+        } catch (e) {
+          console.error('Erro ao salvar progresso da missão:', e);
+        }
+      }
+      atualizarHud();
+      voltarHub();
+      renderHub();
+    }
+
+    // ── INICIALIZAÇÃO ──
+    atualizarHud();
+    renderHub();
+  </script>
+
+<script src="visual.js" defer></script>
+</body>
+</html>

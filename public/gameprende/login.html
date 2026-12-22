@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GAMEPRENDE – Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --blue-bright: var(--primary);
+      --blue-mid:    var(--academic-blue);
+      --blue-dark:   var(--academic-blue);
+      --black:       var(--background);
+      --black-card:  var(--card);
+      --black-border:#0d1f35;
+      --white:       var(--foreground);
+      --grey:        var(--muted-foreground);
+      --error:       #ff4466;
+      --success:     #00ffaa;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Rubik', sans-serif;
+      background: var(--black);
+      color: var(--white);
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,170,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,170,255,.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: relative; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 60px;
+      border-bottom: 1px solid var(--black-border);
+    }
+    .logo {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 24px; font-weight: 900; letter-spacing: 4px;
+      color: var(--blue-bright);
+      text-shadow: 0 0 20px rgba(0,170,255,.5);
+      text-decoration: none;
+    }
+    .logo span { color: var(--white); }
+
+    .back-link {
+      color: var(--grey); font-size: 14px; font-weight: 600;
+      letter-spacing: 2px; text-transform: uppercase;
+      text-decoration: none; transition: color .2s;
+    }
+    .back-link:hover { color: var(--blue-bright); }
+
+    /* ── MAIN ── */
+    main {
+      position: relative; z-index: 5;
+      flex: 1;
+      display: flex; align-items: center; justify-content: center;
+      padding: 60px 20px;
+    }
+
+    /* ── CARD CONTAINER ── */
+    .auth-box {
+      background: var(--black-card);
+      border: 1px solid var(--black-border);
+      border-radius: 12px;
+      width: 100%; max-width: 460px;
+      padding: 48px 40px;
+      box-shadow: 0 0 60px rgba(0,102,204,.15);
+      animation: fadeUp .5s ease both;
+    }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex; margin-bottom: 36px;
+      border-bottom: 1px solid var(--black-border);
+    }
+    .tab {
+      flex: 1; padding: 12px;
+      text-align: center;
+      font-family: 'Space Mono', sans-serif;
+      font-size: 13px; letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer; color: var(--grey);
+      border-bottom: 2px solid transparent;
+      transition: color .2s, border-color .2s;
+      margin-bottom: -1px;
+    }
+    .tab.active {
+      color: var(--blue-bright);
+      border-bottom-color: var(--blue-bright);
+    }
+
+    /* ── FORMS ── */
+    .form-section { display: none; }
+    .form-section.active { display: block; }
+
+    .form-title {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 18px; letter-spacing: 2px;
+      color: var(--white); margin-bottom: 8px;
+    }
+    .form-subtitle {
+      font-size: 14px; color: var(--grey);
+      margin-bottom: 28px; line-height: 1.5;
+    }
+
+    .field { margin-bottom: 20px; }
+    .field label {
+      display: block;
+      font-size: 12px; font-weight: 600;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--grey); margin-bottom: 8px;
+    }
+    .field input {
+      width: 100%;
+      background: rgba(0,170,255,.04);
+      border: 1px solid var(--black-border);
+      border-radius: 6px;
+      padding: 13px 16px;
+      color: var(--white);
+      font-family: 'Rubik', sans-serif;
+      font-size: 16px;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+    .field input:focus {
+      border-color: var(--blue-mid);
+      box-shadow: 0 0 0 3px rgba(0,102,204,.15);
+    }
+    .field input::placeholder { color: rgba(138,168,200,.4); }
+
+    .forgot {
+      display: block; text-align: right;
+      font-size: 13px; color: var(--grey);
+      text-decoration: none; margin-top: -12px; margin-bottom: 20px;
+      transition: color .2s;
+    }
+    .forgot:hover { color: var(--blue-bright); }
+
+    .btn-submit {
+      width: 100%;
+      background: var(--blue-bright);
+      color: var(--black);
+      font-family: 'Space Mono', sans-serif;
+      font-size: 14px; font-weight: 700;
+      letter-spacing: 3px; text-transform: uppercase;
+      padding: 15px;
+      border: none; border-radius: 6px;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s, background .15s;
+      box-shadow: 0 0 20px rgba(0,170,255,.25);
+      margin-top: 8px;
+    }
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 36px rgba(0,170,255,.5);
+    }
+    .btn-submit:active { transform: translateY(0); }
+
+    /* ── DIVIDER ── */
+    .or-divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 24px 0; color: var(--grey); font-size: 13px;
+    }
+    .or-divider::before, .or-divider::after {
+      content: ''; flex: 1;
+      height: 1px; background: var(--black-border);
+    }
+
+    /* ── SWITCH LINK ── */
+    .switch-text {
+      text-align: center; font-size: 14px;
+      color: var(--grey); margin-top: 24px;
+    }
+    .switch-text a {
+      color: var(--blue-bright); text-decoration: none;
+      font-weight: 600; cursor: pointer;
+    }
+    .switch-text a:hover { text-decoration: underline; }
+
+    /* ── MENSAGEM ── */
+    .msg {
+      padding: 12px 16px; border-radius: 6px;
+      font-size: 14px; font-weight: 600;
+      margin-bottom: 20px; display: none;
+    }
+    .msg.error   { background: rgba(255,68,102,.1); border: 1px solid var(--error);   color: var(--error); }
+    .msg.success { background: rgba(0,255,170,.1);  border: 1px solid var(--success); color: var(--success); }
+    .msg.show { display: block; }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative; z-index: 5;
+      text-align: center; padding: 24px;
+      border-top: 1px solid var(--black-border);
+      color: var(--grey); font-size: 13px; letter-spacing: 1px;
+    }
+    footer span { color: var(--blue-bright); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+  <script src="db.js"></script>
+<link rel="stylesheet" href="theme.css"/>
+<link rel="icon" href="/assets/favicon.png"/>
+<meta name="description" content="GAMEPRENDE — Aprendizado de Administração, desafios e gestão de negócios."/>
+<meta property="og:title" content="GAMEPRENDE — login"/>
+<meta property="og:description" content="Aprenda Administração com desafios, gestão e conhecimento aplicado."/>
+<meta property="og:type" content="website"/>
+<meta name="twitter:card" content="summary_large_image"/>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <a href="/" class="logo"><img src="/assets/logo.webp" alt="GAMEPRENDE" width="280" height="70"/></a>
+    <a href="/" class="back-link">← Voltar ao Início</a>
+  </header>
+
+  <!-- MAIN -->
+  <main>
+    <div class="auth-box">
+
+      <!-- TABS -->
+      <div class="tabs">
+        <div class="tab active" id="tab-login" onclick="switchTab('login')">Entrar</div>
+        <div class="tab" id="tab-cadastro" onclick="switchTab('cadastro')">Cadastro</div>
+      </div>
+
+      <!-- MENSAGEM -->
+      <div class="msg" id="msg"></div>
+
+      <!-- FORM LOGIN -->
+      <div class="form-section active" id="form-login">
+        <div class="form-title">Bem-vindo de volta!</div>
+        <div class="form-subtitle">Acesse sua conta para continuar jogando.</div>
+
+        <div class="field">
+          <label>E-mail</label>
+          <input type="email" id="login-email" placeholder="seu@email.com" />
+        </div>
+        <div class="field">
+          <label>Senha</label>
+          <input type="password" id="login-senha" placeholder="••••••••" />
+        </div>
+
+        <a href="#" class="forgot">Esqueci minha senha</a>
+
+        <button class="btn-submit" onclick="fazerLogin()">ENTRAR</button>
+
+        <div class="or-divider">ou</div>
+
+        <div class="switch-text">
+          Não tem conta? <a onclick="switchTab('cadastro')">Cadastre-se grátis</a>
+        </div>
+      </div>
+
+      <!-- FORM CADASTRO -->
+      <div class="form-section" id="form-cadastro">
+        <div class="form-title">Criar Conta</div>
+        <div class="form-subtitle">Registre-se e comece a gerenciar seu comércio!</div>
+
+        <div class="field">
+          <label>Nome Completo</label>
+          <input type="text" id="cad-nome" placeholder="Seu nome" />
+        </div>
+        <div class="field">
+          <label>E-mail</label>
+          <input type="email" id="cad-email" placeholder="seu@email.com" />
+        </div>
+        <div class="field">
+          <label>Senha</label>
+          <input type="password" id="cad-senha" placeholder="Mínimo 6 caracteres" />
+        </div>
+        <div class="field">
+          <label>Confirmar Senha</label>
+          <input type="password" id="cad-confirma" placeholder="Repita a senha" />
+        </div>
+
+        <button class="btn-submit" onclick="fazerCadastro()">CRIAR CONTA</button>
+
+        <div class="switch-text" style="margin-top:20px;">
+          Já tem conta? <a onclick="switchTab('login')">Fazer login</a>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>© 2024 <span>GAMEPRENDE</span> — Plataforma de Administração Gamificada</footer>
+
+  <script>
+    function switchTab(tab) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.form-section').forEach(f => f.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.getElementById('form-' + tab).classList.add('active');
+      esconderMsg();
+    }
+    function mostrarMsg(texto, tipo) {
+      const el = document.getElementById('msg');
+      el.textContent = texto;
+      el.className = 'msg ' + tipo + ' show';
+    }
+    function esconderMsg() { document.getElementById('msg').className = 'msg'; }
+
+    async function fazerLogin() {
+      const email = document.getElementById('login-email').value.trim();
+      const senha = document.getElementById('login-senha').value.trim();
+      if (!email || !senha) { mostrarMsg('⚠ Preencha todos os campos!', 'error'); return; }
+      if (!email.includes('@')) { mostrarMsg('⚠ E-mail inválido!', 'error'); return; }
+      mostrarMsg('⏳ Verificando...', 'success');
+      try {
+        const user = await DB.loginUsuario(email, senha);
+        mostrarMsg('✔ Login realizado! Redirecionando...', 'success');
+        setTimeout(() => {
+          window.location.href = user.comercio ? 'rodadas.html' : 'regras.html';
+        }, 1500);
+      } catch (e) { mostrarMsg('⚠ ' + e.message, 'error'); }
+    }
+
+    async function fazerCadastro() {
+      const nome     = document.getElementById('cad-nome').value.trim();
+      const email    = document.getElementById('cad-email').value.trim();
+      const senha    = document.getElementById('cad-senha').value.trim();
+      const confirma = document.getElementById('cad-confirma').value.trim();
+      if (!nome || !email || !senha || !confirma) { mostrarMsg('⚠ Preencha todos os campos!', 'error'); return; }
+      if (!email.includes('@')) { mostrarMsg('⚠ E-mail inválido!', 'error'); return; }
+      if (senha.length < 6) { mostrarMsg('⚠ Senha com mínimo 6 caracteres!', 'error'); return; }
+      if (senha !== confirma) { mostrarMsg('⚠ As senhas não coincidem!', 'error'); return; }
+      mostrarMsg('⏳ Criando conta...', 'success');
+      try {
+        await DB.cadastrarUsuario(nome, email, senha);
+        mostrarMsg('✔ Conta criada! Faça login.', 'success');
+        setTimeout(() => { switchTab('login'); }, 1800);
+      } catch (e) { mostrarMsg('⚠ ' + e.message, 'error'); }
+    }
+  </script>
+
+<script src="visual.js" defer></script>
+</body>
+</html>

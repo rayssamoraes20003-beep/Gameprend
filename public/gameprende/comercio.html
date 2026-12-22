@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GAMEPRENDE – Meu Comércio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --blue-bright: var(--primary);
+      --blue-mid:    var(--academic-blue);
+      --blue-dark:   var(--academic-blue);
+      --black:       var(--background);
+      --black-card:  var(--card);
+      --black-border:#0d1f35;
+      --white:       var(--foreground);
+      --grey:        var(--muted-foreground);
+      --error:       #ff4466;
+      --success:     #00ffaa;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Rubik', sans-serif;
+      background: var(--black);
+      color: var(--white);
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,170,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,170,255,.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: relative; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 60px;
+      border-bottom: 1px solid var(--black-border);
+    }
+    .logo {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 24px; font-weight: 900; letter-spacing: 4px;
+      color: var(--blue-bright);
+      text-shadow: 0 0 20px rgba(0,170,255,.5);
+      text-decoration: none;
+    }
+    .logo span { color: var(--white); }
+    .user-name {
+      font-size: 14px; color: var(--grey); letter-spacing: 1px;
+    }
+    .user-name span { color: var(--blue-bright); font-weight: 700; }
+
+    /* ── MAIN ── */
+    main {
+      position: relative; z-index: 5;
+      flex: 1;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 60px 20px;
+    }
+
+    /* ── PAGE TITLE ── */
+    .page-title {
+      text-align: center; margin-bottom: 48px;
+      animation: fadeDown .5s ease both;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px; font-weight: 600; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--blue-bright);
+      border: 1px solid rgba(0,170,255,.4);
+      padding: 6px 18px; border-radius: 20px;
+      margin-bottom: 18px;
+    }
+    .page-title h1 {
+      font-family: 'Space Mono', sans-serif;
+      font-size: clamp(24px, 4vw, 44px);
+      font-weight: 900; letter-spacing: 3px;
+    }
+    .page-title h1 span { color: var(--blue-bright); }
+    .page-title p {
+      color: var(--grey); font-size: 16px; margin-top: 10px;
+    }
+    .divider {
+      width: 60px; height: 2px;
+      background: var(--blue-bright);
+      margin: 16px auto 0;
+    }
+
+    /* ── FORM CARD ── */
+    .form-card {
+      background: var(--black-card);
+      border: 1px solid var(--black-border);
+      border-radius: 12px;
+      width: 100%; max-width: 520px;
+      padding: 48px 40px;
+      box-shadow: 0 0 60px rgba(0,102,204,.15);
+      animation: fadeUp .5s .1s ease both;
+    }
+
+    /* ── TIPOS DE COMÉRCIO ── */
+    .tipos-label {
+      font-size: 12px; font-weight: 600;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--grey); margin-bottom: 14px;
+      display: block;
+    }
+    .tipos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px; margin-bottom: 28px;
+    }
+    .tipo-btn {
+      background: rgba(0,170,255,.04);
+      border: 1px solid var(--black-border);
+      border-radius: 8px;
+      padding: 14px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .2s, background .2s, transform .15s;
+    }
+    .tipo-btn:hover {
+      border-color: var(--blue-mid);
+      background: rgba(0,102,204,.1);
+      transform: translateY(-2px);
+    }
+    .tipo-btn.selected {
+      border-color: var(--blue-bright);
+      background: rgba(0,170,255,.12);
+      box-shadow: 0 0 14px rgba(0,170,255,.2);
+    }
+    .tipo-btn .tipo-icon { font-size: 24px; margin-bottom: 6px; }
+    .tipo-btn .tipo-nome {
+      font-size: 12px; font-weight: 600;
+      letter-spacing: 1px; color: var(--grey);
+    }
+    .tipo-btn.selected .tipo-nome { color: var(--blue-bright); }
+
+    /* ── FIELDS ── */
+    .field { margin-bottom: 22px; }
+    .field label {
+      display: block;
+      font-size: 12px; font-weight: 600;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--grey); margin-bottom: 8px;
+    }
+    .field input, .field textarea {
+      width: 100%;
+      background: rgba(0,170,255,.04);
+      border: 1px solid var(--black-border);
+      border-radius: 6px;
+      padding: 13px 16px;
+      color: var(--white);
+      font-family: 'Rubik', sans-serif;
+      font-size: 16px;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+      resize: none;
+    }
+    .field input:focus, .field textarea:focus {
+      border-color: var(--blue-mid);
+      box-shadow: 0 0 0 3px rgba(0,102,204,.15);
+    }
+    .field input::placeholder,
+    .field textarea::placeholder { color: rgba(138,168,200,.4); }
+
+    /* ── PREVIEW ── */
+    .preview {
+      background: rgba(0,170,255,.04);
+      border: 1px dashed var(--blue-dark);
+      border-radius: 8px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      display: none;
+    }
+    .preview.show { display: block; }
+    .preview-label {
+      font-size: 11px; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--grey);
+      margin-bottom: 10px;
+    }
+    .preview-content {
+      display: flex; align-items: center; gap: 14px;
+    }
+    .preview-icon { font-size: 32px; }
+    .preview-info .preview-nome {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 16px; color: var(--white);
+      letter-spacing: 1px;
+    }
+    .preview-info .preview-tipo {
+      font-size: 13px; color: var(--blue-bright);
+      margin-top: 4px;
+    }
+
+    /* ── MSG ── */
+    .msg {
+      padding: 12px 16px; border-radius: 6px;
+      font-size: 14px; font-weight: 600;
+      margin-bottom: 20px; display: none;
+    }
+    .msg.error   { background: rgba(255,68,102,.1); border: 1px solid var(--error);   color: var(--error); }
+    .msg.success { background: rgba(0,255,170,.1);  border: 1px solid var(--success); color: var(--success); }
+    .msg.show { display: block; }
+
+    /* ── BTN ── */
+    .btn-submit {
+      width: 100%;
+      background: var(--blue-bright);
+      color: var(--black);
+      font-family: 'Space Mono', sans-serif;
+      font-size: 14px; font-weight: 700;
+      letter-spacing: 3px; text-transform: uppercase;
+      padding: 15px;
+      border: none; border-radius: 6px;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+      box-shadow: 0 0 20px rgba(0,170,255,.25);
+    }
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 36px rgba(0,170,255,.5);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative; z-index: 5;
+      text-align: center; padding: 24px;
+      border-top: 1px solid var(--black-border);
+      color: var(--grey); font-size: 13px; letter-spacing: 1px;
+    }
+    footer span { color: var(--blue-bright); }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+  <script src="db.js"></script>
+<link rel="stylesheet" href="theme.css"/>
+<link rel="icon" href="/assets/favicon.png"/>
+<meta name="description" content="GAMEPRENDE — Aprendizado de Administração, desafios e gestão de negócios."/>
+<meta property="og:title" content="GAMEPRENDE — comercio"/>
+<meta property="og:description" content="Aprenda Administração com desafios, gestão e conhecimento aplicado."/>
+<meta property="og:type" content="website"/>
+<meta name="twitter:card" content="summary_large_image"/>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <a href="/" class="logo"><img src="/assets/logo.webp" alt="GAMEPRENDE" width="280" height="70"/></a>
+    <span class="user-name">Jogador: <span id="nomeUsuario">—</span></span>
+  </header>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- TÍTULO -->
+    <div class="page-title">
+      <div class="badge">🏪 Passo 1 de 1</div>
+      <h1>CRIE SEU <span>COMÉRCIO</span></h1>
+      <p>Dê um nome e escolha o tipo do seu negócio</p>
+      <div class="divider"></div>
+    </div>
+
+    <!-- FORMULÁRIO -->
+    <div class="form-card">
+
+      <!-- TIPO DE COMÉRCIO -->
+      <span class="tipos-label">Escolha o tipo do comércio</span>
+      <div class="tipos-grid" id="tiposGrid">
+        <div class="tipo-btn" onclick="selecionarTipo(this, 'Restaurante', '🍽️')">
+          <div class="tipo-icon">🍽️</div>
+          <div class="tipo-nome">Restaurante</div>
+        </div>
+        <div class="tipo-btn" onclick="selecionarTipo(this, 'Loja de Roupas', '👗')">
+          <div class="tipo-icon">👗</div>
+          <div class="tipo-nome">Loja de Roupas</div>
+        </div>
+        <div class="tipo-btn" onclick="selecionarTipo(this, 'Mercado', '🛒')">
+          <div class="tipo-icon">🛒</div>
+          <div class="tipo-nome">Mercado</div>
+        </div>
+        <div class="tipo-btn" onclick="selecionarTipo(this, 'Farmácia', '💊')">
+          <div class="tipo-icon">💊</div>
+          <div class="tipo-nome">Farmácia</div>
+        </div>
+        <div class="tipo-btn" onclick="selecionarTipo(this, 'Padaria', '🍞')">
+          <div class="tipo-icon">🍞</div>
+          <div class="tipo-nome">Padaria</div>
+        </div>
+        <div class="tipo-btn" onclick="selecionarTipo(this, 'Tecnologia', '💻')">
+          <div class="tipo-icon">💻</div>
+          <div class="tipo-nome">Tecnologia</div>
+        </div>
+        <div class="tipo-btn" onclick="selecionarTipo(this, 'Salão de Beleza', '💇')">
+          <div class="tipo-icon">💇</div>
+          <div class="tipo-nome">Salão</div>
+        </div>
+        <div class="tipo-btn" onclick="selecionarTipo(this, 'Academia', '🏋️')">
+          <div class="tipo-icon">🏋️</div>
+          <div class="tipo-nome">Academia</div>
+        </div>
+        <div class="tipo-btn" onclick="selecionarTipo(this, 'Outro', '🏢')">
+          <div class="tipo-icon">🏢</div>
+          <div class="tipo-nome">Outro</div>
+        </div>
+      </div>
+
+      <!-- NOME DO COMÉRCIO -->
+      <div class="field">
+        <label>Nome do Comércio</label>
+        <input
+          type="text"
+          id="nomeComercio"
+          placeholder="Ex: Mercadinho do João"
+          maxlength="40"
+          oninput="atualizarPreview()"
+        />
+      </div>
+
+      <!-- DESCRIÇÃO -->
+      <div class="field">
+        <label>Descrição do Negócio</label>
+        <textarea
+          id="descComercio"
+          rows="3"
+          placeholder="Ex: Loja de bairro com foco em produtos frescos e atendimento personalizado..."
+          maxlength="150"
+          oninput="atualizarPreview()"
+        ></textarea>
+      </div>
+
+      <!-- PREVIEW -->
+      <div class="preview" id="preview">
+        <div class="preview-label">⬇ Pré-visualização do seu comércio</div>
+        <div class="preview-content">
+          <div class="preview-icon" id="prevIcon">🏢</div>
+          <div class="preview-info">
+            <div class="preview-nome" id="prevNome">—</div>
+            <div class="preview-tipo" id="prevTipo">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MENSAGEM -->
+      <div class="msg" id="msg"></div>
+
+      <div style="text-align:center;font-size:13px;color:var(--grey);margin-bottom:16px;">
+        💰 Você começa com <strong style="color:var(--white)">R$ 10.000</strong> de capital para administrar
+      </div>
+
+      <!-- BOTÃO -->
+      <button class="btn-submit" onclick="confirmarComercio()">
+        ENTRAR NO JOGO →
+      </button>
+
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>© 2024 <span>GAMEPRENDE</span> — Plataforma de Administração Gamificada</footer>
+
+  <script>
+    let tipoSelecionado = '';
+    let iconeSelecionado = '🏢';
+
+    // Mostra nome do usuário
+    const user = DB.getUsuarioLogado();
+    if (!user) { window.location.href = 'login.html'; }
+    if (user && user.nome) document.getElementById('nomeUsuario').textContent = user.nome;
+
+    // Seleciona tipo de comércio
+    function selecionarTipo(el, tipo, icone) {
+      document.querySelectorAll('.tipo-btn').forEach(b => b.classList.remove('selected'));
+      el.classList.add('selected');
+      tipoSelecionado = tipo;
+      iconeSelecionado = icone;
+      atualizarPreview();
+    }
+
+    // Atualiza preview em tempo real
+    function atualizarPreview() {
+      const nome = document.getElementById('nomeComercio').value.trim();
+      const prev = document.getElementById('preview');
+
+      if (nome || tipoSelecionado) {
+        prev.classList.add('show');
+        document.getElementById('prevNome').textContent = nome || 'Sem nome';
+        document.getElementById('prevTipo').textContent = tipoSelecionado || 'Tipo não selecionado';
+        document.getElementById('prevIcon').textContent = iconeSelecionado;
+      } else {
+        prev.classList.remove('show');
+      }
+    }
+
+    // Confirma e salva comércio
+    async function confirmarComercio() {
+      const nome = document.getElementById('nomeComercio').value.trim();
+      const desc = document.getElementById('descComercio').value.trim();
+
+      if (!tipoSelecionado) {
+        mostrarMsg('⚠ Selecione o tipo do seu comércio!', 'error');
+        return;
+      }
+      if (!nome) {
+        mostrarMsg('⚠ Digite o nome do seu comércio!', 'error');
+        return;
+      }
+      if (!desc) {
+        mostrarMsg('⚠ Adicione uma descrição do seu negócio!', 'error');
+        return;
+      }
+
+      mostrarMsg('⏳ Salvando na nuvem...', 'success');
+      try {
+        await DB.criarComercio({ nome, tipo: tipoSelecionado, descricao: desc });
+        mostrarMsg('✔ Comércio criado! Iniciando o jogo...', 'success');
+        setTimeout(() => { window.location.href = 'rodadas.html'; }, 1500);
+      } catch(e) { mostrarMsg('⚠ Erro: ' + e.message, 'error'); }
+    }
+
+    function mostrarMsg(texto, tipo) {
+      const el = document.getElementById('msg');
+      el.textContent = texto;
+      el.className = 'msg ' + tipo + ' show';
+    }
+  </script>
+
+<script src="visual.js" defer></script>
+</body>
+</html>

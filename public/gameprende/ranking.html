@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GAMEPRENDE – Ranking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --blue-bright: var(--primary);
+      --blue-mid:    var(--academic-blue);
+      --blue-dark:   var(--academic-blue);
+      --black:       var(--background);
+      --black-card:  var(--card);
+      --black-border:#0d1f35;
+      --white:       var(--foreground);
+      --grey:        var(--muted-foreground);
+      --yellow:      #ffd700;
+      --green:       #00ffaa;
+      --red:         #ff4466;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Rubik', sans-serif;
+      background: var(--black);
+      color: var(--white);
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,170,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,170,255,.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: relative; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 48px;
+      border-bottom: 1px solid var(--black-border);
+      flex-wrap: wrap; gap: 12px;
+    }
+    .logo {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 22px; font-weight: 900; letter-spacing: 4px;
+      color: var(--blue-bright);
+      text-shadow: 0 0 20px rgba(0,170,255,.5);
+      text-decoration: none;
+    }
+    .logo span { color: var(--white); }
+
+    .hud {
+      display: flex; gap: 28px; align-items: center; flex-wrap: wrap;
+    }
+    .hud-item { text-align: center; }
+    .hud-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--grey); display: block; }
+    .hud-value { font-family: 'Space Mono', sans-serif; font-size: 18px; font-weight: 700; color: var(--blue-bright); }
+
+    /* ── MAIN ── */
+    main {
+      position: relative; z-index: 5;
+      flex: 1;
+      max-width: 800px; width: 100%;
+      margin: 0 auto;
+      padding: 48px 24px 60px;
+    }
+
+    /* ── TÍTULO ── */
+    .page-title {
+      text-align: center; margin-bottom: 40px;
+      animation: fadeDown .5s ease both;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px; font-weight: 600; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--blue-bright);
+      border: 1px solid rgba(0,170,255,.4);
+      padding: 6px 18px; border-radius: 20px; margin-bottom: 16px;
+    }
+    .page-title h1 {
+      font-family: 'Space Mono', sans-serif;
+      font-size: clamp(24px, 4vw, 42px);
+      font-weight: 900; letter-spacing: 3px;
+    }
+    .page-title h1 span { color: var(--blue-bright); }
+    .divider { width: 60px; height: 2px; background: var(--blue-bright); margin: 14px auto 0; }
+
+    /* ── SUA POSIÇÃO DESTAQUE ── */
+    .minha-posicao {
+      background: linear-gradient(135deg, rgba(0,170,255,.1), rgba(0,53,128,.15));
+      border: 1px solid var(--blue-bright);
+      border-radius: 12px;
+      padding: 22px 28px;
+      margin-bottom: 32px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap;
+      box-shadow: 0 0 30px rgba(0,170,255,.15);
+      animation: fadeUp .4s ease both;
+    }
+    .minha-posicao .left {
+      display: flex; align-items: center; gap: 18px;
+    }
+    .posicao-num {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 36px; font-weight: 900;
+      color: var(--blue-bright);
+      text-shadow: 0 0 20px rgba(0,170,255,.5);
+    }
+    .posicao-info .nome {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 16px; letter-spacing: 1px; color: var(--white);
+    }
+    .posicao-info .tipo {
+      font-size: 13px; color: var(--grey); margin-top: 4px;
+    }
+    .minha-posicao .pontos-destaque {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 28px; font-weight: 900;
+      color: var(--yellow);
+    }
+    .minha-posicao .pontos-label {
+      font-size: 11px; letter-spacing: 2px; color: var(--grey);
+      text-transform: uppercase; text-align: right;
+    }
+
+    /* ── TABELA RANKING ── */
+    .ranking-header {
+      display: grid;
+      grid-template-columns: 56px 1fr 70px 70px 90px;
+      padding: 10px 20px;
+      font-size: 11px; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--grey);
+      border-bottom: 1px solid var(--black-border);
+      margin-bottom: 8px;
+    }
+
+    .ranking-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 40px; }
+
+    .ranking-item {
+      display: grid;
+      grid-template-columns: 56px 1fr 70px 70px 90px;
+      align-items: center;
+      background: var(--black-card);
+      border: 1px solid var(--black-border);
+      border-radius: 8px;
+      padding: 14px 20px;
+      transition: border-color .2s, transform .15s;
+      animation: fadeUp .3s ease both;
+    }
+    .ranking-item:hover { border-color: var(--blue-dark); transform: translateX(4px); }
+    .ranking-item.meu { border-color: var(--blue-bright); background: rgba(0,170,255,.06); }
+    .ranking-item.top1 { border-color: var(--yellow); background: rgba(255,215,0,.05); }
+    .ranking-item.top2 { border-color: #c0c0c0; background: rgba(192,192,192,.04); }
+    .ranking-item.top3 { border-color: #cd7f32; background: rgba(205,127,50,.04); }
+
+    .rank-pos {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 15px; font-weight: 700;
+    }
+    .rank-pos.p1 { color: var(--yellow); }
+    .rank-pos.p2 { color: #c0c0c0; }
+    .rank-pos.p3 { color: #cd7f32; }
+    .rank-pos.outros { color: var(--grey); }
+
+    .rank-comercio { display: flex; align-items: center; gap: 10px; }
+    .rank-icone { font-size: 20px; }
+    .rank-nome {
+      font-size: 15px; font-weight: 600; color: var(--white);
+    }
+    .rank-tipo { font-size: 12px; color: var(--grey); margin-top: 2px; }
+
+    .rank-rodadas {
+      font-size: 13px; color: var(--grey); text-align: center;
+    }
+
+    .rank-pontos {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 16px; font-weight: 700;
+      color: var(--blue-bright); text-align: right;
+    }
+    .rank-pontos.p1 { color: var(--yellow); }
+    .rank-pontos.p2 { color: #c0c0c0; }
+    .rank-pontos.p3 { color: #cd7f32; }
+
+    /* ── BTN ── */
+    .btn-wrap {
+      text-align: center;
+      animation: fadeUp .4s .2s ease both;
+    }
+    .btn-primary {
+      background: var(--blue-bright);
+      color: var(--black);
+      font-family: 'Space Mono', sans-serif;
+      font-size: 14px; font-weight: 700;
+      letter-spacing: 3px; text-transform: uppercase;
+      padding: 15px 44px;
+      border: none; border-radius: 6px;
+      cursor: pointer; text-decoration: none;
+      display: inline-block;
+      transition: transform .15s, box-shadow .15s;
+      box-shadow: 0 0 20px rgba(0,170,255,.3);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 36px rgba(0,170,255,.55);
+    }
+    .btn-final {
+      background: var(--yellow);
+      color: var(--black);
+      margin-left: 14px;
+    }
+    .btn-final:hover { box-shadow: 0 0 36px rgba(255,215,0,.5); }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative; z-index: 5;
+      text-align: center; padding: 22px;
+      border-top: 1px solid var(--black-border);
+      color: var(--grey); font-size: 13px;
+    }
+    footer span { color: var(--blue-bright); }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+  <script src="db.js"></script>
+  <script src="niveis.js"></script>
+<link rel="stylesheet" href="theme.css"/>
+<link rel="icon" href="/assets/favicon.png"/>
+<meta name="description" content="GAMEPRENDE — Aprendizado de Administração, desafios e gestão de negócios."/>
+<meta property="og:title" content="GAMEPRENDE — ranking"/>
+<meta property="og:description" content="Aprenda Administração com desafios, gestão e conhecimento aplicado."/>
+<meta property="og:type" content="website"/>
+<meta name="twitter:card" content="summary_large_image"/>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <a href="/" class="logo"><img src="/assets/logo.webp" alt="GAMEPRENDE" width="280" height="70"/></a>
+    <div class="hud">
+      <div class="hud-item">
+        <span class="hud-label">Comércio</span>
+        <span class="hud-value" id="hudComercio">—</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Rodada</span>
+        <span class="hud-value" id="hudRodada">—</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Seus Pontos</span>
+        <span class="hud-value" id="hudPontos">—</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- TÍTULO -->
+    <div class="page-title">
+      <div class="badge" id="badgeRodada">🏆 Ranking — Rodada</div>
+      <h1>RANKING <span>ATUAL</span></h1>
+      <p style="color:var(--grey);font-size:16px;margin-top:10px;">Veja sua posição entre os 30 comércios</p>
+      <div class="divider"></div>
+    </div>
+
+    <!-- MINHA POSIÇÃO EM DESTAQUE -->
+    <div class="minha-posicao" id="minhaPosicao">
+      <div class="left">
+        <div class="posicao-num" id="minhaPos">—</div>
+        <div class="posicao-info">
+          <div class="nome" id="minhaNome">—</div>
+          <div class="tipo" id="meuTipo">—</div>
+        </div>
+      </div>
+      <div>
+        <div class="pontos-label">Seus Pontos</div>
+        <div class="pontos-destaque" id="meusPontos">0</div>
+      </div>
+    </div>
+
+    <!-- HEADER DA TABELA -->
+    <div class="ranking-header">
+      <span>#</span>
+      <span>Comércio</span>
+      <span style="text-align:center">Rodadas</span>
+      <span style="text-align:center">XP</span>
+      <span style="text-align:right">Pontos</span>
+    </div>
+
+    <!-- LISTA DE RANKING -->
+    <div class="ranking-list" id="rankingList"></div>
+
+    <!-- BOTÕES -->
+    <div class="btn-wrap" id="btnWrap"></div>
+
+  </main>
+
+  <footer>© 2024 <span>GAMEPRENDE</span> — Plataforma de Administração Gamificada</footer>
+
+  <script>
+    const user = DB.getUsuarioLogado();
+    if (!user) { window.location.href = 'login.html'; }
+    const comercio    = DB.getComercio() || {};
+    const isFinal     = new URLSearchParams(window.location.search).get('final') === '1';
+    const rodadaAtual = comercio.rodadaAtual || 1;
+    const meusPontos  = comercio.pontos || 0;
+
+    // ── HUD ──
+    document.getElementById('hudComercio').textContent = (comercio.icone || '🏢') + ' ' + (comercio.nome || '—');
+    document.getElementById('hudRodada').textContent   = isFinal ? 'Final!' : rodadaAtual + ' / 20';
+    document.getElementById('hudPontos').textContent   = meusPontos;
+    document.getElementById('badgeRodada').textContent = isFinal ? '🏆 Ranking Final' : '🏆 Ranking — Rodada ' + rodadaAtual;
+
+    // ── BOTÕES ──
+    const btnWrap = document.getElementById('btnWrap');
+    if (isFinal) {
+      btnWrap.innerHTML = `<a href="desafio.html" class="btn-primary btn-final">⚡ DESAFIO SUPREMO →</a>`;
+    } else {
+      btnWrap.innerHTML = `<a href="rodadas.html" class="btn-primary">PRÓXIMA RODADA →</a>`;
+    }
+
+    // ── CARREGAR RANKING DO BANCO ──
+    async function carregarRanking() {
+      const rankingList = document.getElementById('rankingList');
+      rankingList.innerHTML = '<div style="text-align:center;padding:40px;color:var(--grey);font-size:14px;letter-spacing:2px;">⏳ CARREGANDO RANKING...</div>';
+
+      try {
+        const lista = await DB.getRanking();
+
+        if (lista.length === 0) {
+          rankingList.innerHTML = '<div style="text-align:center;padding:40px;color:var(--grey);">Nenhum jogador no ranking ainda.</div>';
+          return;
+        }
+
+        const minhaPos = lista.findIndex(u => u.id === user.id) + 1;
+
+        // ── DESTAQUE DA MINHA POSIÇÃO ──
+        const meuNivel = getNivel(comercio.xp || 0);
+        document.getElementById('minhaPos').textContent   = minhaPos > 0 ? minhaPos + 'º' : '—';
+        document.getElementById('minhaNome').textContent  = (comercio.icone || '🏢') + ' ' + (comercio.nome || 'Meu Comércio');
+        document.getElementById('meuTipo').textContent    = (comercio.tipo || '—') + ' · ' + meuNivel.icone + ' ' + meuNivel.nome + ' · ' + (comercio.xp || 0) + ' XP';
+        document.getElementById('meusPontos').textContent = meusPontos;
+
+        // ── RENDERIZAR LISTA ──
+        rankingList.innerHTML = '';
+        lista.forEach((item, i) => {
+          const pos      = i + 1;
+          const sou      = item.id === user.id;
+          const posClass = pos === 1 ? 'p1' : pos === 2 ? 'p2' : pos === 3 ? 'p3' : 'outros';
+          const itemClass = sou ? 'meu' : pos === 1 ? 'top1' : pos === 2 ? 'top2' : pos === 3 ? 'top3' : '';
+          const emoji    = pos === 1 ? '🥇' : pos === 2 ? '🥈' : pos === 3 ? '🥉' : pos + 'º';
+
+          const div = document.createElement('div');
+          div.className = 'ranking-item ' + itemClass;
+          div.style.animationDelay = (i * 0.03) + 's';
+          div.innerHTML = `
+            <div class="rank-pos ${posClass}">${emoji}</div>
+            <div class="rank-comercio">
+              <span class="rank-icone">${escapeHTML(item.icone || '🏢')}</span>
+              <div>
+                <div class="rank-nome">${escapeHTML(item.comercioNome || item.nome)}${sou ? ' <span style="font-size:11px;color:var(--blue-bright);letter-spacing:1px">◀ VOCÊ</span>' : ''}</div>
+                <div class="rank-tipo">${escapeHTML(item.tipo || '—')}</div>
+              </div>
+            </div>
+            <div class="rank-rodadas">${Number(item.rodadaAtual || rodadaAtual)}</div>
+            <div class="rank-rodadas">${Number(item.xp || 0)}</div>
+            <div class="rank-pontos ${posClass}">${Number(item.pontos)} pts</div>
+          `;
+          rankingList.appendChild(div);
+        });
+
+      } catch (e) {
+        rankingList.innerHTML = '<div style="text-align:center;padding:40px;color:var(--red);">⚠ Erro ao carregar ranking: ' + escapeHTML(e.message) + '</div>';
+      }
+    }
+
+    carregarRanking();
+  </script>
+
+<script src="visual.js" defer></script>
+</body>
+</html>

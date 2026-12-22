@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GAMEPRENDE – Painel do Professor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --blue-bright: var(--primary); --blue-mid: var(--academic-blue); --blue-dark: var(--academic-blue);
+      --black: var(--background); --black-card: var(--card); --black-border: #0d1f35;
+      --white: var(--foreground); --grey: var(--muted-foreground); --yellow: #ffd700; --green: #00ffaa; --red: #ff4466;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family:'Rubik',sans-serif; background:var(--black); color:var(--white); min-height:100vh; display:flex; flex-direction:column; overflow-x:hidden; }
+    body::before { content:''; position:fixed; inset:0; background-image:linear-gradient(rgba(0,170,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,170,255,.04) 1px,transparent 1px); background-size:40px 40px; pointer-events:none; z-index:0; }
+
+    header { position:relative; z-index:10; display:flex; align-items:center; justify-content:space-between; padding:18px 48px; border-bottom:1px solid var(--black-border); flex-wrap:wrap; gap:12px; }
+    .logo { font-family:'Space Mono',sans-serif; font-size:22px; font-weight:900; letter-spacing:4px; color:var(--blue-bright); text-shadow:0 0 20px rgba(0,170,255,.5); text-decoration:none; }
+    .logo span { color:var(--white); }
+    .back-link { color:var(--grey); font-size:13px; font-weight:600; text-decoration:none; }
+    .back-link:hover { color:var(--blue-bright); }
+
+    main { position:relative; z-index:5; flex:1; max-width:1100px; width:100%; margin:0 auto; padding:44px 24px 70px; }
+
+    /* ── GATE DE ACESSO ── */
+    #gate { max-width:420px; margin:80px auto; text-align:center; animation:fadeUp .5s ease both; }
+    #gate .icon { font-size:48px; margin-bottom:16px; }
+    #gate h2 { font-family:'Space Mono',sans-serif; font-size:18px; letter-spacing:2px; margin-bottom:10px; }
+    #gate p { color:var(--grey); font-size:14px; margin-bottom:24px; line-height:1.6; }
+    #gate input {
+      width:100%; background:rgba(0,170,255,.04); border:1px solid var(--black-border); border-radius:6px;
+      padding:13px 16px; color:var(--white); font-family:'Rubik',sans-serif; font-size:16px; margin-bottom:16px; outline:none;
+    }
+    #gate input:focus { border-color:var(--blue-mid); }
+    #gateMsg { font-size:13px; color:var(--red); margin-bottom:14px; display:none; }
+
+    /* ── PAINEL ── */
+    #painel { display:none; }
+    .page-title { text-align:center; margin-bottom:36px; animation:fadeDown .5s ease both; }
+    .badge { display:inline-block; font-size:11px; font-weight:600; letter-spacing:3px; text-transform:uppercase; color:var(--blue-bright); border:1px solid rgba(0,170,255,.4); padding:6px 18px; border-radius:20px; margin-bottom:16px; }
+    .page-title h1 { font-family:'Space Mono',sans-serif; font-size:clamp(22px,4vw,36px); font-weight:900; letter-spacing:2px; }
+    .page-title h1 span { color:var(--blue-bright); }
+    .divider { width:60px; height:2px; background:var(--blue-bright); margin:14px auto 0; }
+
+    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:18px; margin-bottom:40px; }
+    .stat-card { background:var(--black-card); border:1px solid var(--black-border); border-radius:10px; padding:22px 20px; text-align:center; }
+    .stat-val { font-family:'Space Mono',sans-serif; font-size:28px; font-weight:900; color:var(--blue-bright); }
+    .stat-lbl { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--grey); margin-top:6px; }
+
+    .secao { margin-bottom:44px; }
+    .secao-titulo { font-family:'Space Mono',sans-serif; font-size:14px; letter-spacing:2px; text-transform:uppercase; color:var(--white); margin-bottom:18px; display:flex; align-items:center; gap:10px; }
+    .secao-titulo::after { content:''; flex:1; height:1px; background:var(--black-border); }
+
+    /* Distribuição de níveis */
+    .niveis-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; }
+    .nivel-card { background:var(--black-card); border:1px solid var(--black-border); border-radius:10px; padding:18px; text-align:center; }
+    .nivel-icon { font-size:26px; margin-bottom:8px; }
+    .nivel-nome { font-size:12px; color:var(--grey); letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; }
+    .nivel-qtd { font-family:'Space Mono',sans-serif; font-size:22px; font-weight:900; color:var(--white); }
+
+    /* Missões */
+    .missao-barra-wrap { margin-bottom:16px; }
+    .missao-barra-topo { display:flex; justify-content:space-between; font-size:13px; color:var(--grey); margin-bottom:6px; }
+    .missao-barra-topo strong { color:var(--white); }
+    .missao-barra-bg { height:10px; background:var(--black-border); border-radius:5px; overflow:hidden; }
+    .missao-barra-fill { height:100%; background:linear-gradient(90deg,var(--blue-mid),var(--blue-bright)); border-radius:5px; transition:width .6s ease; }
+
+    /* Ranking */
+    .rk-header { display:grid; grid-template-columns:44px 1fr 90px 70px 70px 90px; padding:8px 18px; font-size:10px; letter-spacing:1px; text-transform:uppercase; color:var(--grey); border-bottom:1px solid var(--black-border); margin-bottom:6px; }
+    .rk-item { display:grid; grid-template-columns:44px 1fr 90px 70px 70px 90px; align-items:center; background:var(--black-card); border:1px solid var(--black-border); border-radius:8px; padding:12px 18px; margin-bottom:6px; font-size:14px; }
+    .rk-pos { font-family:'Space Mono',sans-serif; color:var(--grey); font-size:13px; }
+    .rk-nome { font-weight:600; }
+    .rk-sub { font-size:11px; color:var(--grey); }
+
+    footer { position:relative; z-index:5; text-align:center; padding:22px; border-top:1px solid var(--black-border); color:var(--grey); font-size:13px; }
+    footer span { color:var(--blue-bright); }
+
+    @keyframes fadeDown { from{opacity:0;transform:translateY(-16px);} to{opacity:1;transform:translateY(0);} }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(20px);} to{opacity:1;transform:translateY(0);} }
+  </style>
+  <script src="niveis.js"></script>
+  <script src="db.js"></script>
+<link rel="stylesheet" href="theme.css"/>
+<link rel="icon" href="/assets/favicon.png"/>
+<meta name="description" content="GAMEPRENDE — Aprendizado de Administração, desafios e gestão de negócios."/>
+<meta property="og:title" content="GAMEPRENDE — professor"/>
+<meta property="og:description" content="Aprenda Administração com desafios, gestão e conhecimento aplicado."/>
+<meta property="og:type" content="website"/>
+<meta name="twitter:card" content="summary_large_image"/>
+</head>
+<body>
+
+  <header>
+    <a href="/" class="logo"><img src="/assets/logo.webp" alt="GAMEPRENDE" width="280" height="70"/></a>
+    <a href="/" class="back-link">← Voltar ao Início</a>
+  </header>
+
+  <main>
+
+    <!-- GATE DE ACESSO -->
+    <div id="gate">
+      <div class="icon">🔐</div>
+      <h2>ÁREA DO PROFESSOR</h2>
+      <p>Este painel mostra dados agregados da turma. Digite a senha de acesso do professor para continuar.</p>
+      <input type="password" id="senhaProfessor" placeholder="Senha de acesso" onkeyup="if(event.key==='Enter') verificarSenha()"/>
+      <div id="gateMsg">⚠ Senha incorreta.</div>
+      <button class="btn-primary" style="width:100%;background:var(--blue-bright);color:var(--black);font-family:'Space Mono',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:14px;border:none;border-radius:6px;cursor:pointer;" onclick="verificarSenha()">ENTRAR</button>
+    </div>
+
+    <!-- PAINEL -->
+    <div id="painel">
+      <div class="page-title">
+        <div class="badge">👩‍🏫 Painel do Professor</div>
+        <h1>DESEMPENHO DA <span>TURMA</span></h1>
+        <div class="divider"></div>
+      </div>
+
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <div class="secao">
+        <div class="secao-titulo">📈 Distribuição de Níveis</div>
+        <div class="niveis-grid" id="niveisGrid"></div>
+      </div>
+
+      <div class="secao">
+        <div class="secao-titulo">🎯 Conclusão de Missões por Matéria</div>
+        <div id="missoesStats"></div>
+      </div>
+
+      <div class="secao">
+        <div class="secao-titulo">🏆 Ranking Geral (Pontos + XP)</div>
+        <div class="rk-header">
+          <span>#</span><span>Aluno / Comércio</span><span style="text-align:center">Rodada</span><span style="text-align:center">Pontos</span><span style="text-align:center">XP</span><span style="text-align:right">Missões</span>
+        </div>
+        <div id="rankingTurma"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>© 2024 <span>GAMEPRENDE</span> — Plataforma de Administração Gamificada</footer>
+
+  <script>
+    // A senha é conferida no servidor (variável PROFESSOR_PASSWORD); nada fica neste arquivo.
+    async function verificarSenha() {
+      const senha = document.getElementById('senhaProfessor').value;
+      try {
+        await DB.loginProfessor(senha);
+        document.getElementById('gate').style.display = 'none';
+        document.getElementById('painel').style.display = 'block';
+        carregarDados();
+      } catch (e) {
+        const msg = document.getElementById('gateMsg');
+        msg.textContent = '⚠ ' + e.message;
+        msg.style.display = 'block';
+      }
+    }
+
+    const NOMES_MATERIAS = {
+      contabilidade: '📒 Contabilidade',
+      marketing: '📣 Marketing',
+      matematica: '📊 Matemática Financeira',
+      sociologia: '🏭 Sociologia do Trabalho'
+    };
+
+    async function carregarDados() {
+      document.getElementById('statsGrid').innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--grey);">⏳ Carregando dados da turma...</div>';
+      try {
+        const stats = await DB.getEstatisticasTurma();
+        renderStats(stats);
+        renderNiveis(stats);
+        renderMissoes(stats);
+        renderRanking(stats);
+      } catch (e) {
+        document.getElementById('statsGrid').innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--red);">⚠ Erro ao carregar dados: ' + escapeHTML(e.message) + '</div>';
+      }
+    }
+
+    function renderStats(stats) {
+      const taxaConclusao = stats.totalAlunos ? Math.round((stats.totalComercios / stats.totalAlunos) * 100) : 0;
+      document.getElementById('statsGrid').innerHTML = `
+        <div class="stat-card"><div class="stat-val">${stats.totalAlunos}</div><div class="stat-lbl">Alunos Cadastrados</div></div>
+        <div class="stat-card"><div class="stat-val">${stats.totalComercios}</div><div class="stat-lbl">Comércios Criados</div></div>
+        <div class="stat-card"><div class="stat-val">${taxaConclusao}%</div><div class="stat-lbl">Taxa de Engajamento</div></div>
+        <div class="stat-card"><div class="stat-val">${stats.mediaRodadas}</div><div class="stat-lbl">Rodada Média da Turma</div></div>
+      `;
+    }
+
+    function renderNiveis(stats) {
+      const icones = { 'Estagiário': '🌱', 'Assistente': '📋', 'Gerente': '📊', 'Diretor': '💼', 'CEO': '👑' };
+      const grid = document.getElementById('niveisGrid');
+      grid.innerHTML = '';
+      Object.entries(stats.distribuicaoNiveis).forEach(([nome, qtd]) => {
+        grid.innerHTML += `
+          <div class="nivel-card">
+            <div class="nivel-icon">${icones[nome] || '🏢'}</div>
+            <div class="nivel-nome">${nome}</div>
+            <div class="nivel-qtd">${qtd}</div>
+          </div>
+        `;
+      });
+    }
+
+    function renderMissoes(stats) {
+      const wrap = document.getElementById('missoesStats');
+      wrap.innerHTML = '';
+      const total = stats.totalPossivelMissoes || 1;
+      Object.entries(stats.conclusaoMissoes).forEach(([id, qtd]) => {
+        const pct = Math.round((qtd / total) * 100);
+        wrap.innerHTML += `
+          <div class="missao-barra-wrap">
+            <div class="missao-barra-topo"><span>${NOMES_MATERIAS[id] || id}</span><strong>${qtd}/${total} (${pct}%)</strong></div>
+            <div class="missao-barra-bg"><div class="missao-barra-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      });
+    }
+
+    function renderRanking(stats) {
+      const wrap = document.getElementById('rankingTurma');
+      wrap.innerHTML = '';
+      if (stats.ranking.length === 0) {
+        wrap.innerHTML = '<div style="text-align:center;padding:30px;color:var(--grey);">Nenhum aluno com comércio criado ainda.</div>';
+        return;
+      }
+      stats.ranking.forEach((u, i) => {
+        wrap.innerHTML += `
+          <div class="rk-item">
+            <span class="rk-pos">${i + 1}º</span>
+            <span>
+              <div class="rk-nome">${escapeHTML(u.nome)}</div>
+              <div class="rk-sub">${escapeHTML(u.comercioNome || '—')}</div>
+            </span>
+            <span style="text-align:center">${u.rodadaAtual}/20</span>
+            <span style="text-align:center">${u.pontos}</span>
+            <span style="text-align:center">${u.xp}</span>
+            <span style="text-align:right">${u.missoesFeitas}/4</span>
+          </div>
+        `;
+      });
+    }
+  </script>
+
+<script src="visual.js" defer></script>
+</body>
+</html>

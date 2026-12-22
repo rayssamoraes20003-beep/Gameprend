@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GAMEPRENDE – Rodadas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --blue-bright: var(--primary);
+      --blue-mid:    var(--academic-blue);
+      --blue-dark:   var(--academic-blue);
+      --black:       var(--background);
+      --black-card:  var(--card);
+      --black-border:#0d1f35;
+      --white:       var(--foreground);
+      --grey:        var(--muted-foreground);
+      --yellow:      #ffd700;
+      --green:       #00ffaa;
+      --red:         #ff4466;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Rubik', sans-serif;
+      background: var(--black); color: var(--white);
+      min-height: 100vh; display: flex; flex-direction: column;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,170,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,170,255,.04) 1px, transparent 1px);
+      background-size: 40px 40px; pointer-events: none; z-index: 0;
+    }
+    header {
+      position: relative; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 40px; border-bottom: 1px solid var(--black-border);
+      flex-wrap: wrap; gap: 12px;
+    }
+    .logo {
+      font-family: 'Space Mono', sans-serif; font-size: 22px;
+      font-weight: 900; letter-spacing: 4px; color: var(--blue-bright);
+      text-shadow: 0 0 20px rgba(0,170,255,.5); text-decoration: none;
+    }
+    .logo span { color: var(--white); }
+    .hud { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+    .hud-item { display: flex; flex-direction: column; align-items: center; }
+    .hud-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--grey); }
+    .hud-value { font-family: 'Space Mono', sans-serif; font-size: 18px; font-weight: 700; color: var(--blue-bright); }
+    .hud-value.timer { color: var(--yellow); }
+    .hud-value.timer.urgente { color: var(--red); animation: piscar .5s infinite; }
+    .progress-bar-wrap {
+      position: relative; z-index: 5; padding: 16px 40px;
+      border-bottom: 1px solid var(--black-border);
+    }
+    .progress-info {
+      display: flex; justify-content: space-between;
+      font-size: 12px; letter-spacing: 2px; color: var(--grey);
+      margin-bottom: 8px; text-transform: uppercase;
+    }
+    .progress-bar { width: 100%; height: 6px; background: var(--black-border); border-radius: 3px; overflow: hidden; }
+    .progress-fill {
+      height: 100%; border-radius: 3px;
+      background: linear-gradient(90deg, var(--blue-mid), var(--blue-bright));
+      transition: width .5s ease;
+    }
+    .questao-dots {
+      display: flex; gap: 8px; justify-content: center;
+      padding: 14px 40px; border-bottom: 1px solid var(--black-border);
+      position: relative; z-index: 5;
+    }
+    .dot {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Mono', sans-serif; font-size: 11px; font-weight: 700;
+      border: 2px solid var(--black-border); color: var(--grey); transition: all .3s;
+    }
+    .dot.atual { border-color: var(--blue-bright); color: var(--blue-bright); box-shadow: 0 0 10px rgba(0,170,255,.3); }
+    .dot.certa  { border-color: var(--green);  background: rgba(0,255,170,.15); color: var(--green); }
+    .dot.errada { border-color: var(--red);    background: rgba(255,68,102,.15); color: var(--red); }
+    main {
+      position: relative; z-index: 5; flex: 1;
+      max-width: 860px; width: 100%; margin: 0 auto;
+      padding: 36px 24px 60px;
+    }
+    .noticia-box {
+      background: rgba(0,102,204,.08); border: 1px solid rgba(0,170,255,.2);
+      border-left: 4px solid var(--blue-bright); border-radius: 8px;
+      padding: 18px 22px; margin-bottom: 28px; animation: fadeDown .4s ease both;
+    }
+    .noticia-label { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--blue-bright); margin-bottom: 6px; }
+    .noticia-texto { font-size: 15px; color: var(--white); line-height: 1.6; }
+    .questao-card {
+      background: var(--black-card); border: 1px solid var(--black-border);
+      border-radius: 12px; padding: 32px; margin-bottom: 24px;
+      animation: fadeUp .4s ease both;
+    }
+    .questao-meta { display: flex; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tag {
+      font-size: 11px; font-weight: 600; letter-spacing: 2px;
+      text-transform: uppercase; padding: 4px 12px; border-radius: 20px; border: 1px solid;
+    }
+    .tag.materia        { border-color: var(--blue-mid);    color: var(--blue-bright); }
+    .tag.tipo           { border-color: var(--black-border); color: var(--grey); }
+    .tag.nivel-facil    { border-color: var(--green);        color: var(--green); }
+    .tag.nivel-medio    { border-color: var(--blue-bright);  color: var(--blue-bright); }
+    .tag.nivel-dificil  { border-color: var(--yellow);       color: var(--yellow); }
+    .questao-numero {
+      font-family: 'Space Mono', sans-serif; font-size: 12px; letter-spacing: 2px;
+      color: var(--grey); margin-bottom: 12px; text-transform: uppercase;
+    }
+    .questao-enunciado { font-size: 18px; line-height: 1.7; color: var(--white); margin-bottom: 28px; }
+    .alternativas { display: flex; flex-direction: column; gap: 12px; }
+    .alt-btn {
+      background: rgba(0,170,255,.04); border: 1px solid var(--black-border);
+      border-radius: 8px; padding: 16px 20px;
+      display: flex; align-items: center; gap: 14px; cursor: pointer;
+      transition: border-color .2s, background .2s, transform .15s;
+      font-family: 'Rubik', sans-serif; font-size: 16px; color: var(--white);
+      text-align: left; width: 100%;
+    }
+    .alt-btn:hover:not(:disabled) { border-color: var(--blue-mid); background: rgba(0,102,204,.1); transform: translateX(4px); }
+    .alt-btn.correta { border-color: var(--green); background: rgba(0,255,170,.08); color: var(--green); }
+    .alt-btn.errada  { border-color: var(--red);   background: rgba(255,68,102,.08); color: var(--red); }
+    .alt-letra {
+      font-family: 'Space Mono', sans-serif; font-size: 13px; font-weight: 700;
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--black-border);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .discursiva-area {
+      width: 100%; background: rgba(0,170,255,.04); border: 1px solid var(--black-border);
+      border-radius: 8px; padding: 16px; color: var(--white);
+      font-family: 'Rubik', sans-serif; font-size: 16px; line-height: 1.6;
+      outline: none; resize: none; transition: border-color .2s, box-shadow .2s;
+    }
+    .discursiva-area:focus { border-color: var(--blue-mid); box-shadow: 0 0 0 3px rgba(0,102,204,.15); }
+    .discursiva-area::placeholder { color: rgba(138,168,200,.4); }
+    .char-count { text-align: right; font-size: 12px; color: var(--grey); margin-top: 6px; }
+    .ajuda-section { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--black-border); }
+    .btn-ajuda {
+      background: transparent; border: 1px solid var(--yellow); color: var(--yellow);
+      font-family: 'Rubik', sans-serif; font-size: 14px; font-weight: 600;
+      letter-spacing: 2px; text-transform: uppercase; padding: 10px 22px;
+      border-radius: 6px; cursor: pointer; transition: background .2s;
+    }
+    .btn-ajuda:hover { background: rgba(255,215,0,.1); }
+    .ajuda-custo { font-size: 12px; color: var(--grey); margin-left: 12px; }
+    .enigma-box {
+      margin-top: 14px; background: rgba(255,215,0,.06);
+      border: 1px solid rgba(255,215,0,.25); border-radius: 8px;
+      padding: 16px 20px; display: none;
+    }
+    .enigma-box.show { display: block; }
+    .enigma-label { font-size: 11px; letter-spacing: 2px; color: var(--yellow); text-transform: uppercase; margin-bottom: 8px; }
+    .enigma-texto { font-size: 15px; color: var(--white); line-height: 1.6; }
+    .feedback-box { padding: 16px 20px; border-radius: 8px; margin-top: 16px; font-size: 15px; line-height: 1.6; display: none; }
+    .feedback-box.show  { display: block; }
+    .feedback-box.certo  { background: rgba(0,255,170,.08);  border: 1px solid var(--green); color: var(--green); }
+    .feedback-box.errado { background: rgba(255,68,102,.08); border: 1px solid var(--red);   color: var(--red); }
+
+    /* ══ CONSEQUÊNCIA DA DECISÃO (estilo Simulação de Gestão) ══ */
+    .resultado-decisao {
+      margin-top: 16px; padding: 20px 22px; border-radius: 8px;
+      background: rgba(0,170,255,.05); border: 1px solid var(--black-border);
+      display: none; animation: fadeUp .3s ease both;
+    }
+    .resultado-decisao.show { display: block; }
+    .resultado-decisao .deltas { display: flex; gap: 20px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+    .delta-item {
+      font-family: 'Space Mono', sans-serif; font-size: 15px; font-weight: 700;
+      padding: 6px 14px; border-radius: 20px; border: 1px solid;
+    }
+    .delta-item.pos { color: var(--green); border-color: var(--green); background: rgba(0,255,170,.08); }
+    .delta-item.neg { color: var(--grey); border-color: var(--black-border); background: rgba(255,255,255,.02); }
+    .resultado-decisao .consequencia-texto { font-size: 14.5px; color: var(--grey); line-height: 1.65; }
+    .resultado-decisao .consequencia-texto strong { color: var(--white); }
+    .btn-row { display: flex; gap: 14px; margin-top: 24px; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--blue-bright); color: var(--black);
+      font-family: 'Space Mono', sans-serif; font-size: 13px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase; padding: 14px 32px;
+      border: none; border-radius: 6px; cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+      box-shadow: 0 0 20px rgba(0,170,255,.25);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 32px rgba(0,170,255,.5); }
+    .btn-primary:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+    /* ══ TELA RESULTADO ══ */
+    .resultado-screen { display: none; animation: fadeUp .5s ease both; }
+    .resultado-screen.show { display: block; }
+    .resultado-header { text-align: center; margin-bottom: 36px; }
+    .resultado-header .emoji { font-size: 56px; margin-bottom: 12px; display: block; }
+    .resultado-header h2 {
+      font-family: 'Space Mono', sans-serif;
+      font-size: clamp(20px, 4vw, 32px); letter-spacing: 3px; margin-bottom: 8px;
+    }
+    .resultado-header h2 span { color: var(--blue-bright); }
+    .resultado-header p { color: var(--grey); font-size: 16px; }
+    .resultado-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 16px; margin-bottom: 32px;
+    }
+    .stat-card {
+      background: var(--black-card); border: 1px solid var(--black-border);
+      border-radius: 10px; padding: 20px 16px; text-align: center;
+    }
+    .stat-val { font-family: 'Space Mono', sans-serif; font-size: 26px; font-weight: 700; color: var(--blue-bright); }
+    .stat-val.gold  { color: var(--yellow); }
+    .stat-val.green { color: var(--green); }
+    .stat-val.red   { color: var(--red); }
+    .stat-lbl { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--grey); margin-top: 6px; }
+    .resultado-questoes {
+      background: var(--black-card); border: 1px solid var(--black-border);
+      border-radius: 10px; padding: 24px; margin-bottom: 28px;
+    }
+    .rq-titulo {
+      font-family: 'Space Mono', sans-serif; font-size: 13px;
+      letter-spacing: 2px; color: var(--grey); margin-bottom: 16px; text-transform: uppercase;
+    }
+    .rq-item {
+      display: flex; align-items: center; gap: 14px;
+      padding: 12px 0; border-bottom: 1px solid var(--black-border);
+    }
+    .rq-item:last-child { border-bottom: none; }
+    .rq-status { font-size: 18px; flex-shrink: 0; }
+    .rq-info { flex: 1; }
+    .rq-materia { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--blue-bright); }
+    .rq-texto { font-size: 14px; color: var(--grey); margin-top: 2px; line-height: 1.4; }
+    .rq-pts { font-family: 'Space Mono', sans-serif; font-size: 14px; font-weight: 700; color: var(--green); flex-shrink: 0; }
+    .rq-pts.zero { color: var(--red); }
+    .btn-resultado {
+      width: 100%; background: var(--blue-bright); color: var(--black);
+      font-family: 'Space Mono', sans-serif; font-size: 14px; font-weight: 700;
+      letter-spacing: 3px; text-transform: uppercase; padding: 18px;
+      border: none; border-radius: 8px; cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+      box-shadow: 0 0 24px rgba(0,170,255,.3);
+    }
+    .btn-resultado:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(0,170,255,.55); }
+    .btn-resultado.yellow { background: var(--yellow); box-shadow: 0 0 24px rgba(255,215,0,.3); }
+    .btn-resultado.yellow:hover { box-shadow: 0 0 40px rgba(255,215,0,.55); }
+
+    footer {
+      position: relative; z-index: 5; text-align: center; padding: 20px;
+      border-top: 1px solid var(--black-border); color: var(--grey); font-size: 13px;
+    }
+    footer span { color: var(--blue-bright); }
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeUp   { from { opacity: 0; transform: translateY(20px);  } to { opacity: 1; transform: translateY(0); } }
+    @keyframes piscar   { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+  </style>
+  <script src="db.js"></script>
+  <script src="niveis.js"></script>
+<link rel="stylesheet" href="theme.css"/>
+<link rel="icon" href="/assets/favicon.png"/>
+<meta name="description" content="GAMEPRENDE — Aprendizado de Administração, desafios e gestão de negócios."/>
+<meta property="og:title" content="GAMEPRENDE — rodadas"/>
+<meta property="og:description" content="Aprenda Administração com desafios, gestão e conhecimento aplicado."/>
+<meta property="og:type" content="website"/>
+<meta name="twitter:card" content="summary_large_image"/>
+</head>
+<body>
+
+  <header>
+    <a href="/" class="logo"><img src="/assets/logo.webp" alt="GAMEPRENDE" width="280" height="70"/></a>
+    <div class="hud">
+      <div class="hud-item"><span class="hud-label">Comércio</span><span class="hud-value" id="hudComercio">—</span></div>
+      <div class="hud-item"><span class="hud-label">Rodada</span><span class="hud-value" id="hudRodada">1 / 20</span></div>
+      <div class="hud-item"><span class="hud-label">Pontos</span><span class="hud-value" id="hudPontos">0</span></div>
+      <div class="hud-item"><span class="hud-label">Nível</span><span class="hud-value" id="hudNivel">—</span></div>
+      <div class="hud-item"><span class="hud-label">Tempo</span><span class="hud-value timer" id="hudTimer">20:00</span></div>
+      <a href="missoes.html" style="font-size:12px;color:var(--grey);letter-spacing:1px;text-decoration:none;">🎯 Missões</a>
+      <a href="gestao.html" style="font-size:12px;color:var(--grey);letter-spacing:1px;text-decoration:none;">🏪 Gestão</a>
+    </div>
+  </header>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-info">
+      <span id="progLabel">Rodada 1 de 20</span>
+      <span id="nivelLabel">🟢 Nível Fácil</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:5%"></div></div>
+  </div>
+
+  <div class="questao-dots" id="questoaDots"></div>
+
+  <main>
+    <!-- TELA DE QUESTÃO -->
+    <div id="telaQuestao">
+      <div class="noticia-box" id="noticiaBox">
+        <div class="noticia-label">📰 Notícia do Mercado</div>
+        <div class="noticia-texto" id="noticiaTexto">Carregando...</div>
+      </div>
+      <div class="questao-card">
+        <div class="questao-numero" id="questaoNumero">Questão 1 de 6</div>
+        <div class="questao-meta" id="questaoMeta"></div>
+        <div class="questao-enunciado" id="questaoEnunciado">Carregando...</div>
+        <div id="questaoCorpo"></div>
+        <div class="ajuda-section" id="ajudaSection" style="display:none">
+          <button class="btn-ajuda" onclick="usarAjuda()">🔍 Usar Ajuda (Enigma)</button>
+          <span class="ajuda-custo" id="ajudaCusto">−2 pontos</span>
+          <div class="enigma-box" id="enigmaBox">
+            <div class="enigma-label">🧩 Enigma</div>
+            <div class="enigma-texto" id="enigmaTexto"></div>
+          </div>
+        </div>
+        <div class="feedback-box" id="feedbackBox"></div>
+        <div class="resultado-decisao" id="resultadoDecisao">
+          <div class="deltas" id="resultadoDeltas"></div>
+          <div class="consequencia-texto" id="resultadoConsequencia"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" id="btnResponder" onclick="responderDiscursiva()">ENVIAR RESPOSTA</button>
+          <button class="btn-primary" id="btnProxima" onclick="proximaQuestao()" style="display:none">PRÓXIMA QUESTÃO →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TELA RESULTADO -->
+    <div id="telaResultado" class="resultado-screen">
+      <div class="resultado-header">
+        <span class="emoji" id="resEmoji">🎯</span>
+        <h2>RESULTADO DA <span>RODADA</span> <span id="resRodadaNum">1</span></h2>
+        <p id="resSubtitulo">Veja como você se saiu nesta rodada</p>
+      </div>
+      <div class="resultado-stats">
+        <div class="stat-card"><div class="stat-val green" id="resAcertos">0</div><div class="stat-lbl">Acertos</div></div>
+        <div class="stat-card"><div class="stat-val red"   id="resErros">0</div><div class="stat-lbl">Erros</div></div>
+        <div class="stat-card"><div class="stat-val gold"  id="resPontosRodada">0</div><div class="stat-lbl">Pts Rodada</div></div>
+        <div class="stat-card"><div class="stat-val"       id="resPontosTotal">0</div><div class="stat-lbl">Total Geral</div></div>
+      </div>
+      <div class="resultado-questoes">
+        <div class="rq-titulo">📋 Resumo das Questões</div>
+        <div id="resList"></div>
+      </div>
+      <button class="btn-resultado" id="btnAposResultado" onclick="aposResultado()">🏆 VER RANKING → PRÓXIMA RODADA</button>
+    </div>
+  </main>
+
+  <footer>© 2024 <span>GAMEPRENDE</span> — Plataforma de Administração Gamificada</footer>
+
+  <script>
+  // As questões e os gabaritos ficam no servidor (/api/rodada): aqui só chegam enunciado e alternativas.
+  let questoes = [];
+  let ordemAtual = [];   // ordem embaralhada: posição na tela -> índice original da alternativa
+
+  // ══════════════════════════════════════
+  //  ESTADO DO JOGO
+  // ══════════════════════════════════════
+  let rodadaAtual   = 1;
+  let questaoAtual  = 0;
+  let pontos        = 0;
+  let timerSegundos = 20 * 60;
+  let intervaloTimer;
+  let ajudaUsada    = false;
+  let respondido    = false;
+  let registroRodada = [];
+  let timerAtivo    = false;
+
+  const user = DB.getUsuarioLogado();
+  if (!user) { window.location.href = 'login.html'; }
+  const comercio = DB.getComercio() || {};
+
+  function init() {
+    document.getElementById('hudComercio').textContent =
+      (comercio.icone || '🏢') + ' ' + (comercio.nome || '—');
+    atualizarNivelHud();
+    renderDots();
+    carregarQuestao();
+  }
+
+  function atualizarNivelHud() {
+    const el = document.getElementById('hudNivel');
+    if (!el) return;
+    const n = getNivel(comercio.xp || 0);
+    el.textContent = n.icone + ' ' + n.nome;
+  }
+
+  function renderDots() {
+    const container = document.getElementById('questoaDots');
+    container.innerHTML = '';
+    for (let i = 0; i < 6; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'dot' + (i === questaoAtual ? ' atual' : '');
+      dot.id = 'dot' + i;
+      dot.textContent = i + 1;
+      container.appendChild(dot);
+    }
+  }
+
+  function atualizarDots() {
+    for (let i = 0; i < 6; i++) {
+      const dot = document.getElementById('dot' + i);
+      if (!dot) continue;
+      if (i < registroRodada.length) {
+        dot.className = 'dot ' + (registroRodada[i].acertou ? 'certa' : 'errada');
+      } else if (i === questaoAtual) {
+        dot.className = 'dot atual';
+      } else {
+        dot.className = 'dot';
+      }
+    }
+  }
+
+  // Embaralha as alternativas e atualiza o índice correto
+  function embaralharAlternativas(q) {
+    if (q.tipo !== 'objetiva') { ordemAtual = []; return q; }
+    const indices = [0, 1, 2, 3];
+    // Fisher-Yates shuffle
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+    ordemAtual = indices;
+    return { ...q, alternativas: indices.map(i => q.alternativas[i]) };
+  }
+
+  function carregarQuestao() {
+    respondido = false;
+    ajudaUsada = false;
+
+    const q = embaralharAlternativas(questoes[questaoAtual]);
+
+    document.getElementById('hudRodada').textContent  = rodadaAtual + ' / 20';
+    document.getElementById('hudPontos').textContent  = pontos;
+    document.getElementById('progLabel').textContent  = 'Rodada ' + rodadaAtual + ' de 20';
+    document.getElementById('progressFill').style.width = ((rodadaAtual / 20) * 100) + '%';
+
+    const nivelEmoji = q.nivel === 'facil' ? '🟢 Nível Fácil' : q.nivel === 'medio' ? '🔵 Nível Médio' : '🟡 Nível Difícil';
+    document.getElementById('nivelLabel').textContent = nivelEmoji;
+    document.getElementById('questaoNumero').textContent = 'Questão ' + (questaoAtual + 1) + ' de 6';
+    document.getElementById('noticiaTexto').textContent = q.noticia;
+
+    const meta = document.getElementById('questaoMeta');
+    meta.innerHTML = `
+      <span class="tag materia">${q.materia}</span>
+      <span class="tag tipo">${q.tipo === 'objetiva' ? '📋 Objetiva' : '✏️ Discursiva'}</span>
+      <span class="tag nivel-${q.nivel}">${nivelEmoji}</span>
+    `;
+    document.getElementById('questaoEnunciado').textContent = q.enunciado;
+
+    const corpo = document.getElementById('questaoCorpo');
+    if (q.tipo === 'objetiva') {
+      corpo.innerHTML = '<div class="alternativas" id="alts"></div>';
+      const alts = document.getElementById('alts');
+      ['A','B','C','D'].forEach((letra, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'alt-btn';
+        btn.innerHTML = `<span class="alt-letra">${letra}</span> ${q.alternativas[i]}`;
+        btn.onclick = () => responderObjetiva(i);
+        alts.appendChild(btn);
+      });
+      document.getElementById('btnResponder').style.display = 'none';
+    } else {
+      corpo.innerHTML = `
+        <textarea class="discursiva-area" id="respostaDisc" rows="5"
+          placeholder="Digite sua resposta aqui..." maxlength="500"
+          oninput="document.getElementById('charCount').textContent = this.value.length + '/500'"></textarea>
+        <div class="char-count" id="charCount">0/500</div>
+      `;
+      document.getElementById('btnResponder').style.display = 'inline-block';
+    }
+
+    const ajudaSection = document.getElementById('ajudaSection');
+    if (q.temAjuda) {
+      ajudaSection.style.display = 'block';
+      document.getElementById('enigmaTexto').textContent = '';
+      document.getElementById('enigmaBox').classList.remove('show');
+      document.getElementById('ajudaCusto').textContent = rodadaAtual >= 18 ? '−3 pontos' : '−2 pontos';
+      const btnAjuda = document.querySelector('.btn-ajuda');
+      if (btnAjuda) { btnAjuda.disabled = false; btnAjuda.style.opacity = '1'; }
+    } else {
+      ajudaSection.style.display = 'none';
+    }
+
+    const fb = document.getElementById('feedbackBox');
+    fb.className = 'feedback-box'; fb.textContent = '';
+    document.getElementById('resultadoDecisao').className = 'resultado-decisao';
+    document.getElementById('btnProxima').style.display = 'none';
+    document.getElementById('btnResponder').disabled = false;
+
+    if (!timerAtivo) {
+      timerAtivo = true;
+      clearInterval(intervaloTimer);
+      atualizarTimer();
+      intervaloTimer = setInterval(() => {
+        timerSegundos--;
+        atualizarTimer();
+        if (timerSegundos <= 0) {
+          clearInterval(intervaloTimer);
+          if (!respondido) {
+            respondido = true;
+            const qt = questoes[questaoAtual];
+            registroRodada.push({ acertou: false, pts: 0, enunciado: qt.enunciado.substring(0,80)+'...', materia: qt.materia });
+            DB.responderObjetiva(rodadaAtual, questaoAtual, null).catch(() => {});
+            mostrarFeedback('⏱ Tempo esgotado! Nenhum ponto ganho.', 'errado');
+            document.getElementById('btnProxima').style.display = 'inline-block';
+          }
+        }
+      }, 1000);
+    }
+
+    document.getElementById('telaQuestao').style.display = 'block';
+    document.getElementById('telaResultado').classList.remove('show');
+    atualizarDots();
+  }
+
+  function atualizarTimer() {
+    const min = Math.floor(timerSegundos / 60).toString().padStart(2,'0');
+    const seg = (timerSegundos % 60).toString().padStart(2,'0');
+    const el  = document.getElementById('hudTimer');
+    el.textContent = min + ':' + seg;
+    el.className = 'hud-value timer' + (timerSegundos <= 60 ? ' urgente' : '');
+  }
+
+  async function responderObjetiva(escolha) {
+    if (respondido) return;
+    respondido = true;
+    const btns = document.querySelectorAll('.alt-btn');
+    btns.forEach(b => b.disabled = true);
+    let res;
+    try {
+      res = await DB.responderObjetiva(rodadaAtual, questaoAtual, ordemAtual[escolha]);
+    } catch (e) {
+      respondido = false;
+      btns.forEach(b => b.disabled = false);
+      alert(e.message);
+      return;
+    }
+    const correta = ordemAtual.indexOf(res.correta);
+    const feedback = res.feedback;
+    btns[correta].classList.add('correta');
+    const acertou = res.acertou;
+    const pts = res.pts;
+    if (acertou) {
+      btns[escolha].classList.add('correta');
+    } else {
+      btns[escolha].classList.add('errada');
+    }
+    pontos = res.pontos;
+
+    // ── Consequência da decisão (mesmo estilo visual da Simulação de Gestão) ──
+    const deltas = document.getElementById('resultadoDeltas');
+    const consequencia = document.getElementById('resultadoConsequencia');
+    if (acertou) {
+      deltas.innerHTML = `<div class="delta-item pos">+${pts} pontos</div>`;
+      consequencia.innerHTML = `<strong>✔ Boa decisão.</strong> ${feedback}`;
+    } else {
+      const letraCorreta = ['A','B','C','D'][correta];
+      deltas.innerHTML = `<div class="delta-item neg">+0 pontos</div>`;
+      consequencia.innerHTML = `<strong>Essa escolha não rendeu pontos desta vez.</strong> A decisão mais eficiente aqui era a alternativa <strong>${letraCorreta}</strong>. ${feedback}`;
+    }
+    document.getElementById('resultadoDecisao').className = 'resultado-decisao show';
+
+    const q = questoes[questaoAtual];
+    registroRodada.push({ acertou, pts, enunciado: q.enunciado.substring(0,80)+'...', materia: q.materia });
+    document.getElementById('hudPontos').textContent = pontos;
+    document.getElementById('btnProxima').style.display = 'inline-block';
+    atualizarDots();
+  }
+
+  async function responderDiscursiva() {
+    if (respondido) return;
+    const resp = document.getElementById('respostaDisc').value.trim();
+    if (!resp || resp.length < 20) {
+      alert('Por favor, escreva uma resposta mais completa (mínimo 20 caracteres).');
+      return;
+    }
+
+    respondido = true;
+    const btnResponder = document.getElementById('btnResponder');
+    btnResponder.disabled = true;
+    btnResponder.textContent = '⏳ Avaliando...';
+
+    const q = questoes[questaoAtual];
+
+    // A avaliação (IA ou local) e o cálculo dos pontos acontecem no servidor.
+    let res;
+    try {
+      res = await DB.responderDiscursiva(rodadaAtual, questaoAtual, resp);
+    } catch (e) {
+      respondido = false;
+      btnResponder.disabled = false;
+      btnResponder.textContent = 'ENVIAR RESPOSTA';
+      alert(e.message);
+      return;
+    }
+    const nota = res.nota, justificativa = res.justificativa, pts = res.pts, acertou = res.acertou;
+    pontos = res.pontos;
+
+    // Montar feedback visual
+    const emoji   = nota >= 80 ? '🌟' : nota >= 50 ? '👍' : nota >= 25 ? '⚠️' : '❌';
+    const tipo    = acertou ? 'certo' : 'errado';
+    const barCor  = nota >= 80 ? 'var(--green)' : nota >= 50 ? 'var(--blue-bright)' : nota >= 25 ? 'var(--yellow)' : 'var(--red)';
+
+    mostrarFeedback(
+      `${emoji} Nota: ${nota}/100 — ${justificativa}\n+${pts} pontos\n💡 Gabarito: ${res.feedback}`,
+      tipo
+    );
+
+    // Barra de nota no feedback
+    const fb = document.getElementById('feedbackBox');
+    fb.innerHTML += `
+      <div style="margin-top:12px;">
+        <div style="font-size:11px;letter-spacing:2px;color:var(--grey);margin-bottom:6px;text-transform:uppercase;">Sua nota</div>
+        <div style="background:var(--black-border);border-radius:4px;height:8px;overflow:hidden;">
+          <div style="height:100%;width:${nota}%;background:${barCor};border-radius:4px;transition:width .8s ease;"></div>
+        </div>
+        <div style="font-family:'Space Mono',sans-serif;font-size:22px;font-weight:700;color:${barCor};margin-top:8px;">${nota}<span style="font-size:13px;color:var(--grey);">/100</span></div>
+      </div>`;
+
+    registroRodada.push({ acertou, pts, enunciado: q.enunciado.substring(0, 80) + '...', materia: q.materia });
+    document.getElementById('hudPontos').textContent = pontos;
+    document.getElementById('btnProxima').style.display = 'inline-block';
+    btnResponder.textContent = 'ENVIAR RESPOSTA';
+    atualizarDots();
+  }
+
+  async function usarAjuda() {
+    if (ajudaUsada) return;
+    ajudaUsada = true;
+    const btnAjuda = document.querySelector('.btn-ajuda');
+    btnAjuda.disabled = true; btnAjuda.style.opacity = '.5';
+    try {
+      const r = await DB.pedirAjuda(rodadaAtual, questaoAtual);
+      document.getElementById('enigmaTexto').textContent = r.enigma;
+    } catch (e) {
+      ajudaUsada = false;
+      btnAjuda.disabled = false; btnAjuda.style.opacity = '1';
+      alert(e.message);
+      return;
+    }
+    document.getElementById('enigmaBox').classList.add('show');
+    document.getElementById('ajudaCusto').textContent = '✔ Ajuda usada (−' + (rodadaAtual >= 18 ? 3 : 2) + ' pts no final)';
+  }
+
+  function mostrarFeedback(texto, tipo) {
+    const fb = document.getElementById('feedbackBox');
+    fb.textContent = texto;
+    fb.className = 'feedback-box show ' + tipo;
+  }
+
+  function proximaQuestao() {
+    questaoAtual++;
+    if (questaoAtual >= 6) {
+      clearInterval(intervaloTimer);
+      mostrarResultadoRodada();
+    } else {
+      carregarQuestao();
+    }
+  }
+
+  function mostrarResultadoRodada() {
+    document.getElementById('telaQuestao').style.display = 'none';
+    document.getElementById('telaResultado').classList.add('show');
+
+    const acertos = registroRodada.filter(r => r.acertou).length;
+    const erros   = registroRodada.filter(r => !r.acertou).length;
+    const ptsDaRodada = registroRodada.reduce((s, r) => s + r.pts, 0);
+
+    let emoji = '📚', subtitulo = 'Continue praticando!';
+    if (acertos >= 5) { emoji = '🏆'; subtitulo = 'Desempenho excelente! Você dominou a rodada!'; }
+    else if (acertos >= 3) { emoji = '👍'; subtitulo = 'Bom trabalho! Mais da metade correta!'; }
+
+    document.getElementById('resEmoji').textContent        = emoji;
+    document.getElementById('resRodadaNum').textContent    = rodadaAtual;
+    document.getElementById('resSubtitulo').textContent    = subtitulo;
+    document.getElementById('resAcertos').textContent      = acertos + '/6';
+    document.getElementById('resErros').textContent        = erros;
+    document.getElementById('resPontosRodada').textContent = '+' + ptsDaRodada + ' pts';
+    document.getElementById('resPontosTotal').textContent  = pontos + ' pts';
+
+    const lista = document.getElementById('resList');
+    lista.innerHTML = '';
+    registroRodada.forEach((r, i) => {
+      const item = document.createElement('div');
+      item.className = 'rq-item';
+      item.innerHTML = `
+        <div class="rq-status">${r.acertou ? '✅' : '❌'}</div>
+        <div class="rq-info">
+          <div class="rq-materia">${r.materia}</div>
+          <div class="rq-texto">Q${i+1}: ${r.enunciado}</div>
+        </div>
+        <div class="rq-pts ${r.pts === 0 ? 'zero' : ''}">${r.pts > 0 ? '+'+r.pts+' pts' : '0 pts'}</div>
+      `;
+      lista.appendChild(item);
+    });
+
+    const btn = document.getElementById('btnAposResultado');
+    if (rodadaAtual >= 20) {
+      btn.textContent = '🏁 VER RESULTADO FINAL';
+      btn.classList.add('yellow');
+    } else {
+      btn.textContent = '🏆 VER RANKING → PRÓXIMA RODADA';
+      btn.classList.remove('yellow');
+    }
+
+    // O servidor já registrou cada resposta; só atualizamos a cópia local (pontos oficiais).
+    DB.sincronizar().catch(() => {});
+  }
+
+  function aposResultado() {
+    if (rodadaAtual >= 20) { window.location.href = 'obrigado.html'; return; }
+    sessionStorage.setItem('voltarRodada', rodadaAtual + 1);
+    window.location.href = 'ranking.html';
+  }
+
+  // Start
+  async function iniciar() {
+    const volta = sessionStorage.getItem('voltarRodada');
+    sessionStorage.removeItem('voltarRodada');
+    try {
+      const u = await DB.sincronizar();
+      if (!u.comercio) { window.location.href = 'comercio.html'; return; }
+      Object.assign(comercio, u.comercio);
+    } catch (e) { return; }
+
+    let alvo = volta ? parseInt(volta) : Math.min(20, (comercio.rodadasConcluidas || 0) + 1);
+    let dados;
+    try { dados = await DB.carregarRodada(alvo); }
+    catch (e) {
+      alvo = Math.min(20, (comercio.rodadasConcluidas || 0) + 1);   // pediu uma rodada ainda bloqueada
+      try { dados = await DB.carregarRodada(alvo); } catch (e2) { alert(e2.message); return; }
+    }
+    rodadaAtual = alvo;
+    questoes = dados.questoes;
+    pontos = dados.pontos;
+    timerSegundos = dados.restante;
+    registroRodada = dados.registro.map((r, i) => ({ acertou: r.acertou, pts: r.pts, enunciado: questoes[i].enunciado.substring(0,80)+'...', materia: questoes[i].materia }));
+    questaoAtual = registroRodada.length;
+    if (questaoAtual >= 6) {            // rodada já concluída: mostra o resultado
+      questaoAtual = 5;
+      init();
+      mostrarResultadoRodada();
+      return;
+    }
+    init();
+  }
+  iniciar();
+  </script>
+<script src="visual.js" defer></script>
+</body>
+</html>

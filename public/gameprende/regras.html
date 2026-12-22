@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GAMEPRENDE – Regras do Jogo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --blue-bright: var(--primary);
+      --blue-mid:    var(--academic-blue);
+      --blue-dark:   var(--academic-blue);
+      --black:       var(--background);
+      --black-card:  var(--card);
+      --black-border:#0d1f35;
+      --white:       var(--foreground);
+      --grey:        var(--muted-foreground);
+      --yellow:      #ffd700;
+      --green:       #00ffaa;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Rubik', sans-serif;
+      background: var(--black);
+      color: var(--white);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,170,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,170,255,.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: relative; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 60px;
+      border-bottom: 1px solid var(--black-border);
+    }
+    .logo {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 24px; font-weight: 900; letter-spacing: 4px;
+      color: var(--blue-bright);
+      text-shadow: 0 0 20px rgba(0,170,255,.5);
+      text-decoration: none;
+    }
+    .logo span { color: var(--white); }
+
+    .user-info {
+      display: flex; align-items: center; gap: 16px;
+    }
+    .user-name {
+      font-size: 14px; color: var(--grey); letter-spacing: 1px;
+    }
+    .user-name span { color: var(--blue-bright); font-weight: 700; }
+
+    /* ── PAGE TITLE ── */
+    .page-title {
+      position: relative; z-index: 5;
+      text-align: center;
+      padding: 60px 40px 40px;
+      animation: fadeDown .6s ease both;
+    }
+    .page-title .badge {
+      display: inline-block;
+      font-size: 11px; font-weight: 600; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--blue-bright);
+      border: 1px solid rgba(0,170,255,.4);
+      padding: 6px 18px; border-radius: 20px;
+      margin-bottom: 20px;
+    }
+    .page-title h1 {
+      font-family: 'Space Mono', sans-serif;
+      font-size: clamp(28px, 5vw, 52px);
+      font-weight: 900; letter-spacing: 3px;
+    }
+    .page-title h1 span { color: var(--blue-bright); }
+    .page-title p {
+      color: var(--grey); font-size: 17px;
+      margin-top: 12px;
+    }
+    .divider {
+      width: 60px; height: 2px;
+      background: var(--blue-bright);
+      margin: 20px auto 0;
+    }
+
+    /* ── CONTENT ── */
+    .content {
+      position: relative; z-index: 5;
+      max-width: 1100px; margin: 0 auto;
+      padding: 20px 40px 80px;
+    }
+
+    /* ── GRID REGRAS ── */
+    .regras-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px; margin-bottom: 48px;
+    }
+
+    .regra-card {
+      background: var(--black-card);
+      border: 1px solid var(--black-border);
+      border-radius: 10px;
+      padding: 28px 24px;
+      transition: border-color .2s, transform .2s, box-shadow .2s;
+      animation: fadeUp .5s ease both;
+    }
+    .regra-card:hover {
+      border-color: var(--blue-mid);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 32px rgba(0,102,204,.2);
+    }
+    .regra-card:nth-child(1) { animation-delay: .1s; }
+    .regra-card:nth-child(2) { animation-delay: .2s; }
+    .regra-card:nth-child(3) { animation-delay: .3s; }
+    .regra-card:nth-child(4) { animation-delay: .4s; }
+    .regra-card:nth-child(5) { animation-delay: .5s; }
+    .regra-card:nth-child(6) { animation-delay: .6s; }
+
+    .regra-icon {
+      font-size: 32px; margin-bottom: 14px;
+    }
+    .regra-card h3 {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 13px; letter-spacing: 2px;
+      color: var(--blue-bright); margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    .regra-card p {
+      font-size: 15px; color: var(--grey);
+      line-height: 1.7;
+    }
+    .regra-card p strong { color: var(--white); }
+
+    /* ── RODADAS TIMELINE ── */
+    .timeline-title {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 16px; letter-spacing: 3px;
+      color: var(--white); text-align: center;
+      margin-bottom: 32px; text-transform: uppercase;
+    }
+    .timeline-title span { color: var(--blue-bright); }
+
+    .timeline {
+      display: flex; justify-content: center;
+      align-items: center; flex-wrap: wrap;
+      gap: 0; margin-bottom: 56px;
+    }
+
+    .tl-item {
+      display: flex; flex-direction: column;
+      align-items: center; position: relative;
+    }
+
+    .tl-dot {
+      width: 52px; height: 52px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Mono', sans-serif;
+      font-size: 12px; font-weight: 700;
+      border: 2px solid; transition: transform .2s;
+      cursor: default;
+    }
+    .tl-dot:hover { transform: scale(1.1); }
+
+    .tl-dot.facil   { background: rgba(0,255,170,.08); border-color: var(--green);      color: var(--green); }
+    .tl-dot.medio   { background: rgba(0,170,255,.08); border-color: var(--blue-bright); color: var(--blue-bright); }
+    .tl-dot.dificil { background: rgba(255,215,0,.08);  border-color: var(--yellow);     color: var(--yellow); }
+
+    .tl-label {
+      font-size: 11px; color: var(--grey);
+      margin-top: 8px; letter-spacing: 1px;
+      text-align: center; width: 60px;
+    }
+
+    .tl-line {
+      width: 24px; height: 2px;
+      background: var(--black-border);
+      margin-bottom: 28px;
+    }
+
+    /* ── LEGENDA ── */
+    .legenda {
+      display: flex; justify-content: center;
+      gap: 32px; flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+    .leg-item {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 14px; color: var(--grey);
+    }
+    .leg-dot {
+      width: 14px; height: 14px; border-radius: 50%;
+    }
+    .leg-dot.facil   { background: var(--green); }
+    .leg-dot.medio   { background: var(--blue-bright); }
+    .leg-dot.dificil { background: var(--yellow); }
+
+    /* ── AJUDA BOX ── */
+    .ajuda-box {
+      background: linear-gradient(135deg, rgba(255,215,0,.06), rgba(0,102,204,.08));
+      border: 1px solid rgba(255,215,0,.25);
+      border-radius: 10px;
+      padding: 28px 32px;
+      margin-bottom: 48px;
+      display: flex; gap: 20px; align-items: flex-start;
+      animation: fadeUp .5s .5s ease both;
+    }
+    .ajuda-box .icon { font-size: 36px; flex-shrink: 0; }
+    .ajuda-box h3 {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 14px; letter-spacing: 2px;
+      color: var(--yellow); margin-bottom: 8px;
+    }
+    .ajuda-box p { font-size: 15px; color: var(--grey); line-height: 1.7; }
+    .ajuda-box p strong { color: var(--white); }
+
+    /* ── BTN ── */
+    .btn-wrap {
+      text-align: center;
+      animation: fadeUp .5s .6s ease both;
+    }
+    .btn-primary {
+      background: var(--blue-bright);
+      color: var(--black);
+      font-family: 'Space Mono', sans-serif;
+      font-size: 14px; font-weight: 700;
+      letter-spacing: 3px; text-transform: uppercase;
+      padding: 16px 48px;
+      border: none; border-radius: 6px;
+      cursor: pointer; text-decoration: none;
+      display: inline-block;
+      transition: transform .15s, box-shadow .15s;
+      box-shadow: 0 0 20px rgba(0,170,255,.3);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 36px rgba(0,170,255,.55);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative; z-index: 5;
+      text-align: center; padding: 24px;
+      border-top: 1px solid var(--black-border);
+      color: var(--grey); font-size: 13px; letter-spacing: 1px;
+    }
+    footer span { color: var(--blue-bright); }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+  <script src="db.js"></script>
+<link rel="stylesheet" href="theme.css"/>
+<link rel="icon" href="/assets/favicon.png"/>
+<meta name="description" content="GAMEPRENDE — Aprendizado de Administração, desafios e gestão de negócios."/>
+<meta property="og:title" content="GAMEPRENDE — regras"/>
+<meta property="og:description" content="Aprenda Administração com desafios, gestão e conhecimento aplicado."/>
+<meta property="og:type" content="website"/>
+<meta name="twitter:card" content="summary_large_image"/>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <a href="/" class="logo"><img src="/assets/logo.webp" alt="GAMEPRENDE" width="280" height="70"/></a>
+    <div class="user-info">
+      <span class="user-name">Jogador: <span id="nomeUsuario">—</span></span>
+    </div>
+  </header>
+
+  <!-- TÍTULO -->
+  <section class="page-title">
+    <div class="badge">📋 Como Jogar</div>
+    <h1>REGRAS DO <span>JOGO</span></h1>
+    <p>Leia com atenção antes de começar sua jornada</p>
+    <div class="divider"></div>
+  </section>
+
+  <!-- CONTEÚDO -->
+  <div class="content">
+
+    <!-- GRID REGRAS -->
+    <div class="regras-grid">
+
+      <div class="regra-card">
+        <div class="regra-icon">🏪</div>
+        <h3>Seu Comércio</h3>
+        <p>Você irá criar um <strong>comércio virtual</strong> com nome e tipo (restaurante, loja, mercado...). Todas as decisões do jogo giram em torno do seu negócio.</p>
+      </div>
+
+      <div class="regra-card">
+        <div class="regra-icon">❓</div>
+        <h3>Tipos de Questões</h3>
+        <p>O jogo possui questões <strong>objetivas</strong> (múltipla escolha) e <strong>discursivas</strong> (resposta aberta), cobrindo Matemática Financeira, Marketing, Sociologia e Contabilidade.</p>
+      </div>
+
+      <div class="regra-card">
+        <div class="regra-icon">⏱</div>
+        <h3>Tempo por Rodada</h3>
+        <p>Você terá <strong>20 minutos</strong> para responder cada rodada. O cronômetro começa assim que a rodada é iniciada. Atenção ao tempo!</p>
+      </div>
+
+      <div class="regra-card">
+        <div class="regra-icon">🔄</div>
+        <h3>20 Rodadas</h3>
+        <p>O jogo possui <strong>20 rodadas</strong> progressivas. As primeiras são fáceis, as do meio são médias e as finais são difíceis — testando todo o seu conhecimento.</p>
+      </div>
+
+      <div class="regra-card">
+        <div class="regra-icon">📰</div>
+        <h3>Notícias por Rodada</h3>
+        <p>A cada rodada aparece uma <strong>notícia do mercado</strong> que influencia os desafios. Leia com atenção — ela pode ser a chave para a resposta certa!</p>
+      </div>
+
+      <div class="regra-card">
+        <div class="regra-icon">🏆</div>
+        <h3>Ranking</h3>
+        <p>Ao final de cada rodada, o <strong>ranking atualizado</strong> é exibido mostrando sua colocação entre os <strong>30 comércios</strong> participantes.</p>
+      </div>
+
+    </div>
+
+    <!-- TIMELINE RODADAS -->
+    <div class="timeline-title">Progressão das <span>20 Rodadas</span></div>
+    <div class="timeline" id="timeline"></div>
+    <div class="legenda">
+      <div class="leg-item"><div class="leg-dot facil"></div> Fácil (R. 1–7)</div>
+      <div class="leg-item"><div class="leg-dot medio"></div> Médio (R. 8–14)</div>
+      <div class="leg-item"><div class="leg-dot dificil"></div> Difícil (R. 15–20)</div>
+    </div>
+
+    <!-- AJUDA NAS DIFÍCEIS -->
+    <div class="ajuda-box">
+      <div class="icon">🔍</div>
+      <div>
+        <h3>Sistema de Ajuda — Só nas Rodadas Difíceis</h3>
+        <p>
+          Nas rodadas difíceis (15–20), você pode solicitar uma <strong>ajuda em forma de enigma</strong>
+          que dá pistas para descobrir a resposta correta. Porém, usar a ajuda
+          <strong>custa pontos</strong> — pense bem antes de usar!
+        </p>
+      </div>
+    </div>
+
+    <!-- BOTÃO PRÓXIMA TELA -->
+    <div class="btn-wrap">
+      <a href="missoes.html" class="btn-primary" style="background:transparent;color:var(--blue-bright);border:1px solid var(--blue-mid);box-shadow:none;margin-right:14px;">🎯 VER MISSÕES</a>
+      <a href="gestao.html" class="btn-primary" style="background:transparent;color:var(--blue-bright);border:1px solid var(--blue-mid);box-shadow:none;margin-right:14px;">🏪 SIMULAÇÃO DE GESTÃO</a>
+      <a href="comercio.html" class="btn-primary">CRIAR MEU COMÉRCIO →</a>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <footer>© 2024 <span>GAMEPRENDE</span> — Plataforma de Administração Gamificada</footer>
+
+  <script>
+    // Mostra nome do usuário logado
+    const user = DB.getUsuarioLogado() || {};
+    if (!user.id) { window.location.href = 'login.html'; }
+    if (user.nome) {
+      document.getElementById('nomeUsuario').textContent = user.nome;
+    }
+
+    // Gera timeline das 20 rodadas
+    const timeline = document.getElementById('timeline');
+    for (let i = 1; i <= 20; i++) {
+      let nivel = i <= 7 ? 'facil' : i <= 14 ? 'medio' : 'dificil';
+      let label = i <= 7 ? 'Fácil' : i <= 14 ? 'Médio' : 'Difícil';
+
+      const item = document.createElement('div');
+      item.className = 'tl-item';
+      item.innerHTML = `<div class="tl-dot ${nivel}">R${i}</div><div class="tl-label">${label}</div>`;
+      timeline.appendChild(item);
+
+      if (i < 20) {
+        const line = document.createElement('div');
+        line.className = 'tl-line';
+        timeline.appendChild(line);
+      }
+    }
+  </script>
+
+<script src="visual.js" defer></script>
+</body>
+</html>

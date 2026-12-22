@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GAMEPRENDE – Desafio Supremo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --blue-bright: var(--primary);
+      --blue-mid:    var(--academic-blue);
+      --blue-dark:   var(--academic-blue);
+      --black:       var(--background);
+      --black-card:  var(--card);
+      --black-border:#0d1f35;
+      --white:       var(--foreground);
+      --grey:        var(--muted-foreground);
+      --yellow:      #ffd700;
+      --green:       #00ffaa;
+      --red:         #ff4466;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Rubik', sans-serif;
+      background: var(--black);
+      color: var(--white);
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,170,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,170,255,.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: relative; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 48px;
+      border-bottom: 1px solid var(--black-border);
+      flex-wrap: wrap; gap: 12px;
+    }
+    .logo {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 22px; font-weight: 900; letter-spacing: 4px;
+      color: var(--blue-bright);
+      text-shadow: 0 0 20px rgba(0,170,255,.5);
+      text-decoration: none;
+    }
+    .logo span { color: var(--white); }
+    .hud { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
+    .hud-item { text-align: center; }
+    .hud-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--grey); display: block; }
+    .hud-value { font-family: 'Space Mono', sans-serif; font-size: 18px; font-weight: 700; color: var(--blue-bright); }
+
+    /* ── MAIN ── */
+    main {
+      position: relative; z-index: 5;
+      flex: 1; max-width: 900px; width: 100%;
+      margin: 0 auto; padding: 48px 24px 60px;
+    }
+
+    /* ── TÍTULO ── */
+    .page-title {
+      text-align: center; margin-bottom: 48px;
+      animation: fadeDown .5s ease both;
+    }
+    .badge-supremo {
+      display: inline-block;
+      font-size: 11px; font-weight: 600; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--yellow);
+      border: 1px solid rgba(255,215,0,.5);
+      padding: 6px 18px; border-radius: 20px; margin-bottom: 18px;
+      box-shadow: 0 0 16px rgba(255,215,0,.2);
+    }
+    .page-title h1 {
+      font-family: 'Space Mono', sans-serif;
+      font-size: clamp(26px, 5vw, 52px);
+      font-weight: 900; letter-spacing: 3px;
+    }
+    .page-title h1 span { color: var(--yellow); text-shadow: 0 0 24px rgba(255,215,0,.4); }
+    .page-title p { color: var(--grey); font-size: 16px; margin-top: 10px; }
+    .divider { width: 60px; height: 2px; background: var(--yellow); margin: 16px auto 0; }
+
+    /* ── ETAPAS ── */
+    .etapas {
+      display: flex; justify-content: center; gap: 0;
+      margin-bottom: 40px; flex-wrap: wrap;
+    }
+    .etapa-item {
+      display: flex; align-items: center;
+    }
+    .etapa-circulo {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 2px solid var(--black-border);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Mono', sans-serif; font-size: 14px;
+      color: var(--grey); background: var(--black-card);
+      transition: all .3s;
+    }
+    .etapa-circulo.ativo {
+      border-color: var(--yellow); color: var(--yellow);
+      box-shadow: 0 0 16px rgba(255,215,0,.3);
+    }
+    .etapa-circulo.concluido {
+      border-color: var(--green); color: var(--green);
+      background: rgba(0,255,170,.08);
+    }
+    .etapa-linha {
+      width: 48px; height: 2px;
+      background: var(--black-border);
+      transition: background .3s;
+    }
+    .etapa-linha.ativo { background: var(--yellow); }
+
+    /* ── CARDS DE ETAPA ── */
+    .etapa-card {
+      background: var(--black-card);
+      border: 1px solid var(--black-border);
+      border-radius: 12px;
+      padding: 36px 32px;
+      margin-bottom: 28px;
+      animation: fadeUp .4s ease both;
+      display: none;
+    }
+    .etapa-card.ativa { display: block; }
+
+    .etapa-titulo {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 16px; letter-spacing: 3px;
+      margin-bottom: 8px;
+    }
+    .etapa-titulo.mat { color: var(--blue-bright); }
+    .etapa-titulo.soc { color: var(--green); }
+    .etapa-titulo.evo { color: var(--yellow); }
+
+    .etapa-desc {
+      font-size: 15px; color: var(--grey);
+      line-height: 1.7; margin-bottom: 28px;
+    }
+    .etapa-desc strong { color: var(--white); }
+
+    /* ── FORMULÁRIO ── */
+    .field { margin-bottom: 20px; }
+    .field label {
+      display: block; font-size: 12px; font-weight: 600;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--grey); margin-bottom: 8px;
+    }
+    .field input, .field textarea {
+      width: 100%;
+      background: rgba(0,170,255,.04);
+      border: 1px solid var(--black-border);
+      border-radius: 6px;
+      padding: 13px 16px;
+      color: var(--white);
+      font-family: 'Rubik', sans-serif;
+      font-size: 16px; outline: none; resize: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .field input:focus, .field textarea:focus {
+      border-color: var(--blue-mid);
+      box-shadow: 0 0 0 3px rgba(0,102,204,.15);
+    }
+    .field input::placeholder,
+    .field textarea::placeholder { color: rgba(138,168,200,.4); }
+
+    /* ── CALCULADORA ── */
+    .calc-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 16px; margin-bottom: 24px;
+    }
+    @media (max-width: 560px) { .calc-grid { grid-template-columns: 1fr; } }
+
+    .resultado-box {
+      background: linear-gradient(135deg, rgba(0,170,255,.08), rgba(0,53,128,.1));
+      border: 1px solid var(--blue-dark);
+      border-radius: 8px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      display: none;
+    }
+    .resultado-box.show { display: block; }
+    .resultado-box.lucro { border-color: var(--green); background: rgba(0,255,170,.06); }
+    .resultado-box.faliu { border-color: var(--red); background: rgba(255,68,102,.06); }
+
+    .resultado-titulo {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 20px; letter-spacing: 2px; margin-bottom: 8px;
+    }
+    .resultado-titulo.lucro { color: var(--green); }
+    .resultado-titulo.faliu { color: var(--red); }
+    .resultado-valor {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 32px; font-weight: 900; margin-bottom: 8px;
+    }
+    .resultado-valor.lucro { color: var(--green); }
+    .resultado-valor.faliu { color: var(--red); }
+    .resultado-desc { font-size: 14px; color: var(--grey); line-height: 1.6; }
+
+    /* ── MAIS VALIA ── */
+    .maisvalia-box {
+      background: rgba(0,255,170,.05);
+      border: 1px solid rgba(0,255,170,.2);
+      border-radius: 10px;
+      padding: 22px 26px;
+      margin-bottom: 24px;
+    }
+    .maisvalia-box h4 {
+      font-family: 'Space Mono', sans-serif;
+      font-size: 13px; letter-spacing: 2px;
+      color: var(--green); margin-bottom: 10px;
+    }
+    .maisvalia-box p { font-size: 15px; color: var(--grey); line-height: 1.7; }
+    .maisvalia-box p strong { color: var(--white); }
+
+    /* ── MSG ── */
+    .msg {
+      padding: 12px 16px; border-radius: 6px;
+      font-size: 14px; font-weight: 600;
+      margin-bottom: 20px; display: none;
+    }
+    .msg.error   { background: rgba(255,68,102,.1); border: 1px solid var(--red);   color: var(--red); }
+    .msg.success { background: rgba(0,255,170,.1);  border: 1px solid var(--green); color: var(--green); }
+    .msg.show { display: block; }
+
+    /* ── BOTÕES ── */
+    .btn-row { display: flex; gap: 14px; margin-top: 24px; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--blue-bright); color: var(--black);
+      font-family: 'Space Mono', sans-serif;
+      font-size: 13px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      padding: 14px 32px; border: none; border-radius: 6px;
+      cursor: pointer; text-decoration: none; display: inline-block;
+      transition: transform .15s, box-shadow .15s;
+      box-shadow: 0 0 20px rgba(0,170,255,.25);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 32px rgba(0,170,255,.5); }
+    .btn-yellow {
+      background: var(--yellow); color: var(--black);
+      box-shadow: 0 0 20px rgba(255,215,0,.25);
+    }
+    .btn-yellow:hover { box-shadow: 0 0 32px rgba(255,215,0,.5); }
+    .btn-calc {
+      background: var(--blue-mid); color: var(--white);
+      font-family: 'Rubik', sans-serif;
+      font-size: 15px; font-weight: 700;
+      letter-spacing: 1px;
+      padding: 12px 28px; border: none; border-radius: 6px;
+      cursor: pointer; transition: background .2s;
+    }
+    .btn-calc:hover { background: var(--blue-bright); color: var(--black); }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative; z-index: 5;
+      text-align: center; padding: 22px;
+      border-top: 1px solid var(--black-border);
+      color: var(--grey); font-size: 13px;
+    }
+    footer span { color: var(--blue-bright); }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+  <script src="db.js"></script>
+<link rel="stylesheet" href="theme.css"/>
+<link rel="icon" href="/assets/favicon.png"/>
+<meta name="description" content="GAMEPRENDE — Aprendizado de Administração, desafios e gestão de negócios."/>
+<meta property="og:title" content="GAMEPRENDE — desafio"/>
+<meta property="og:description" content="Aprenda Administração com desafios, gestão e conhecimento aplicado."/>
+<meta property="og:type" content="website"/>
+<meta name="twitter:card" content="summary_large_image"/>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <a href="/" class="logo"><img src="/assets/logo.webp" alt="GAMEPRENDE" width="280" height="70"/></a>
+    <div class="hud">
+      <div class="hud-item">
+        <span class="hud-label">Comércio</span>
+        <span class="hud-value" id="hudComercio">—</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Pontos Acumulados</span>
+        <span class="hud-value" id="hudPontos">—</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- TÍTULO -->
+    <div class="page-title">
+      <div class="badge-supremo">⚡ Fase Final</div>
+      <h1>DESAFIO <span>SUPREMO</span></h1>
+      <p>Prove que seu comércio sobreviveu e é o melhor!</p>
+      <div class="divider"></div>
+    </div>
+
+    <!-- ETAPAS -->
+    <div class="etapas" id="etapas">
+      <div class="etapa-item">
+        <div class="etapa-circulo ativo" id="circ1">1</div>
+      </div>
+      <div class="etapa-linha" id="linha1"></div>
+      <div class="etapa-item">
+        <div class="etapa-circulo" id="circ2">2</div>
+      </div>
+      <div class="etapa-linha" id="linha2"></div>
+      <div class="etapa-item">
+        <div class="etapa-circulo" id="circ3">3</div>
+      </div>
+    </div>
+
+    <!-- ═══ ETAPA 1: CÁLCULO FINANCEIRO ═══ -->
+    <div class="etapa-card ativa" id="card1">
+      <div class="etapa-titulo mat">📊 ETAPA 1 — MATEMÁTICA FINANCEIRA</div>
+      <div class="etapa-desc">
+        Chegou a hora da verdade! Preencha os dados financeiros do seu comércio
+        para descobrir se você <strong>lucrou ou faliu</strong> ao longo das 20 rodadas.
+      </div>
+
+      <div class="calc-grid">
+        <div class="field">
+          <label>Receita Total (R$)</label>
+          <input type="number" id="receita" placeholder="Ex: 15000" min="0" oninput="limparResultado()" />
+        </div>
+        <div class="field">
+          <label>Custo dos Produtos (R$)</label>
+          <input type="number" id="custoProd" placeholder="Ex: 6000" min="0" oninput="limparResultado()" />
+        </div>
+        <div class="field">
+          <label>Despesas Fixas (R$)</label>
+          <input type="number" id="despFixas" placeholder="Ex: 3000" min="0" oninput="limparResultado()" />
+        </div>
+        <div class="field">
+          <label>Despesas Variáveis (R$)</label>
+          <input type="number" id="despVar" placeholder="Ex: 1500" min="0" oninput="limparResultado()" />
+        </div>
+        <div class="field">
+          <label>Investimento Inicial (R$)</label>
+          <input type="number" id="investimento" placeholder="Ex: 5000" min="0" oninput="limparResultado()" />
+        </div>
+        <div class="field">
+          <label>Número de Funcionários</label>
+          <input type="number" id="funcionarios" placeholder="Ex: 3" min="0" oninput="limparResultado()" />
+        </div>
+      </div>
+
+      <button class="btn-calc" onclick="calcularLucro()">⚡ CALCULAR RESULTADO</button>
+
+      <!-- RESULTADO -->
+      <div class="resultado-box" id="resultadoBox">
+        <div class="resultado-titulo" id="resultTitulo">—</div>
+        <div class="resultado-valor" id="resultValor">—</div>
+        <div class="resultado-desc" id="resultDesc">—</div>
+      </div>
+
+      <div class="msg" id="msg1"></div>
+
+      <div class="btn-row">
+        <button class="btn-primary" id="btnEtapa2" onclick="irEtapa(2)" style="display:none">
+          PRÓXIMA ETAPA →
+        </button>
+      </div>
+    </div>
+
+    <!-- ═══ ETAPA 2: MAIS VALIA ═══ -->
+    <div class="etapa-card" id="card2">
+      <div class="etapa-titulo soc">🏭 ETAPA 2 — SOCIOLOGIA DO TRABALHO</div>
+      <div class="etapa-desc">
+        Analise as <strong>relações de trabalho</strong> no seu comércio com base na
+        teoria da <strong>Mais-Valia de Karl Marx</strong>.
+      </div>
+
+      <div class="maisvalia-box">
+        <h4>💡 O QUE É A MAIS-VALIA?</h4>
+        <p>
+          Segundo Marx, a <strong>mais-valia</strong> é o valor excedente gerado pelo trabalho do operário
+          além do necessário para cobrir seu salário. O capitalista apropria esse excedente como lucro.
+          Existem dois tipos: <strong>mais-valia absoluta</strong> (aumentar horas de trabalho) e
+          <strong>mais-valia relativa</strong> (aumentar produtividade com tecnologia).
+        </p>
+      </div>
+
+      <div class="field">
+        <label>Salário médio dos funcionários (R$/mês)</label>
+        <input type="number" id="salario" placeholder="Ex: 1500" min="0" />
+      </div>
+
+      <div class="field">
+        <label>Com base na teoria da Mais-Valia, como você tratou seus funcionários no jogo? Justifique.</label>
+        <textarea id="respMaisValia" rows="4" maxlength="400"
+          placeholder="Ex: Paguei salários justos e investi em treinamento para aumentar a produtividade..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>Qual foi a mais-valia gerada no seu comércio? (Receita − Salários totais)</label>
+        <input type="number" id="maisvalia" placeholder="Será calculado automaticamente" readonly
+          style="background:rgba(0,255,170,.04); border-color:rgba(0,255,170,.2); color:var(--green);" />
+      </div>
+
+      <div class="msg" id="msg2"></div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="irEtapa(1)" style="background:transparent;border:1px solid var(--blue-mid);color:var(--blue-bright);box-shadow:none">
+          ← VOLTAR
+        </button>
+        <button class="btn-primary" onclick="irEtapa(3)">PRÓXIMA ETAPA →</button>
+      </div>
+    </div>
+
+    <!-- ═══ ETAPA 3: IDEIA DE EVOLUÇÃO ═══ -->
+    <div class="etapa-card" id="card3">
+      <div class="etapa-titulo evo">🚀 ETAPA 3 — IDEIA DE EVOLUÇÃO</div>
+      <div class="etapa-desc">
+        Esta é sua última chance de se destacar! Apresente sua
+        <strong>melhor ideia de evolução</strong> para o comércio.
+        O júri avaliará criatividade, viabilidade e conhecimento aplicado.
+      </div>
+
+      <div class="field">
+        <label>Nome do seu plano de evolução</label>
+        <input type="text" id="nomeEvolucao" placeholder="Ex: Plano de Expansão Digital 2025" maxlength="60" />
+      </div>
+
+      <div class="field">
+        <label>Descreva sua ideia de evolução para o comércio</label>
+        <textarea id="ideiaEvolucao" rows="5" maxlength="500"
+          placeholder="Ex: Criar um aplicativo de delivery próprio, investir em redes sociais e abrir uma segunda unidade..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>Qual matéria do GAMEPRENDE mais ajudou na sua estratégia?</label>
+        <select id="materiaAjudou" style="width:100%;background:rgba(0,170,255,.04);border:1px solid var(--black-border);border-radius:6px;padding:13px 16px;color:var(--white);font-family:'Rubik',sans-serif;font-size:16px;outline:none;">
+          <option value="">Selecione...</option>
+          <option value="Matemática Financeira">📊 Matemática Financeira</option>
+          <option value="Marketing">📣 Marketing</option>
+          <option value="Sociologia do Trabalho">🏭 Sociologia do Trabalho</option>
+          <option value="Contabilidade">📒 Contabilidade</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Como você aplicaria essa matéria na evolução do seu comércio?</label>
+        <textarea id="aplicacaoMateria" rows="3" maxlength="300"
+          placeholder="Ex: Usaria Matemática Financeira para calcular o retorno do investimento na expansão..."></textarea>
+      </div>
+
+      <div class="msg" id="msg3"></div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="irEtapa(2)" style="background:transparent;border:1px solid var(--blue-mid);color:var(--blue-bright);box-shadow:none">
+          ← VOLTAR
+        </button>
+        <button class="btn-primary btn-yellow" onclick="finalizarDesafio()">
+          ⚡ FINALIZAR DESAFIO →
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>© 2024 <span>GAMEPRENDE</span> — Plataforma de Administração Gamificada</footer>
+
+  <script>
+    const user = DB.getUsuarioLogado();
+    if (!user) { window.location.href = 'login.html'; }
+    const comercio = DB.getComercio() || {};
+    document.getElementById('hudComercio').textContent = (comercio.icone || '🏢') + ' ' + (comercio.nome || '—');
+    document.getElementById('hudPontos').textContent   = (comercio.pontos || 0) + ' pts';
+
+    let etapaAtual = 1;
+    let lucroFinal = 0;
+
+    // ── NAVEGAR ENTRE ETAPAS ──
+    function irEtapa(num) {
+      if (num === 2 && !validarEtapa1()) return;
+      if (num === 3 && !validarEtapa2()) return;
+
+      etapaAtual = num;
+      document.querySelectorAll('.etapa-card').forEach((c, i) => {
+        c.classList.toggle('ativa', i + 1 === num);
+      });
+
+      // Atualizar círculos
+      for (let i = 1; i <= 3; i++) {
+        const circ = document.getElementById('circ' + i);
+        circ.className = 'etapa-circulo';
+        if (i < num)  circ.classList.add('concluido');
+        if (i === num) circ.classList.add('ativo');
+      }
+      for (let i = 1; i <= 2; i++) {
+        const linha = document.getElementById('linha' + i);
+        linha.className = 'etapa-linha' + (i < num ? ' ativo' : '');
+      }
+
+      // Calcular mais-valia automaticamente na etapa 2
+      if (num === 2) {
+        const sal = parseFloat(document.getElementById('salario').value) || 0;
+        const func = parseFloat(document.getElementById('funcionarios').value) || 1;
+        const rec  = parseFloat(document.getElementById('receita').value) || 0;
+        const totalSal = sal * func;
+        const mv = rec - totalSal;
+        document.getElementById('maisvalia').value = mv.toFixed(2);
+        document.getElementById('salario').oninput = calcularMaisValia;
+      }
+
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    function calcularMaisValia() {
+      const sal  = parseFloat(document.getElementById('salario').value) || 0;
+      const func = parseFloat(document.getElementById('funcionarios').value) || 1;
+      const rec  = parseFloat(document.getElementById('receita').value) || 0;
+      document.getElementById('maisvalia').value = (rec - sal * func).toFixed(2);
+    }
+
+    // ── CALCULAR LUCRO ──
+    function calcularLucro() {
+      const rec   = parseFloat(document.getElementById('receita').value) || 0;
+      const cprod = parseFloat(document.getElementById('custoProd').value) || 0;
+      const df    = parseFloat(document.getElementById('despFixas').value) || 0;
+      const dv    = parseFloat(document.getElementById('despVar').value) || 0;
+      const inv   = parseFloat(document.getElementById('investimento').value) || 0;
+
+      if (!rec) { mostrarMsg('msg1','⚠ Informe a receita total!','error'); return; }
+
+      const totalCustos = cprod + df + dv + inv;
+      const lucro = rec - totalCustos;
+      const margem = rec > 0 ? ((lucro / rec) * 100).toFixed(1) : 0;
+      lucroFinal = lucro;
+
+      const box   = document.getElementById('resultadoBox');
+      const titulo = document.getElementById('resultTitulo');
+      const valor  = document.getElementById('resultValor');
+      const desc   = document.getElementById('resultDesc');
+
+      box.classList.remove('lucro','faliu');
+
+      if (lucro > 0) {
+        box.classList.add('lucro','show');
+        titulo.className = 'resultado-titulo lucro';
+        titulo.textContent = '📈 SEU COMÉRCIO LUCROU!';
+        valor.className = 'resultado-valor lucro';
+        valor.textContent = 'R$ ' + lucro.toLocaleString('pt-BR', {minimumFractionDigits:2});
+        desc.innerHTML = `Margem de lucro: <strong>${margem}%</strong> | Receita: R$ ${rec.toLocaleString('pt-BR')} | Custos: R$ ${totalCustos.toLocaleString('pt-BR')}
+          <br/><br/>Parabéns! Seu comércio sobreviveu e gerou lucro. Você está na disputa pelo pódio!`;
+      } else {
+        box.classList.add('faliu','show');
+        titulo.className = 'resultado-titulo faliu';
+        titulo.textContent = '📉 SEU COMÉRCIO FALIU!';
+        valor.className = 'resultado-valor faliu';
+        valor.textContent = 'R$ ' + lucro.toLocaleString('pt-BR', {minimumFractionDigits:2});
+        desc.innerHTML = `Prejuízo de R$ ${Math.abs(lucro).toLocaleString('pt-BR')} | Margem: <strong>${margem}%</strong>
+          <br/><br/>Seus custos superaram a receita. Mas ainda há chance — sua ideia de evolução pode mudar o jogo!`;
+      }
+
+      // Salvar resultado
+      comercio.lucro = lucro;
+      comercio.margem = margem;
+      DB.salvarComercio(comercio);
+
+      document.getElementById('btnEtapa2').style.display = 'inline-block';
+      esconderMsg('msg1');
+    }
+
+    function limparResultado() {
+      document.getElementById('resultadoBox').classList.remove('show','lucro','faliu');
+      document.getElementById('btnEtapa2').style.display = 'none';
+    }
+
+    // ── VALIDAÇÕES ──
+    function validarEtapa1() {
+      const rec = parseFloat(document.getElementById('receita').value) || 0;
+      if (!rec) { mostrarMsg('msg1','⚠ Calcule o resultado financeiro antes de avançar!','error'); return false; }
+      return true;
+    }
+    function validarEtapa2() {
+      const resp = document.getElementById('respMaisValia').value.trim();
+      const sal  = document.getElementById('salario').value;
+      if (!sal) { mostrarMsg('msg2','⚠ Informe o salário médio!','error'); return false; }
+      if (resp.length < 30) { mostrarMsg('msg2','⚠ Responda de forma mais completa (mín. 30 caracteres)!','error'); return false; }
+      return true;
+    }
+
+    function finalizarDesafio() {
+      const nome   = document.getElementById('nomeEvolucao').value.trim();
+      const ideia  = document.getElementById('ideiaEvolucao').value.trim();
+      const mat    = document.getElementById('materiaAjudou').value;
+      const aplic  = document.getElementById('aplicacaoMateria').value.trim();
+
+      if (!nome)  { mostrarMsg('msg3','⚠ Dê um nome ao seu plano!','error'); return; }
+      if (ideia.length < 30) { mostrarMsg('msg3','⚠ Descreva melhor sua ideia (mín. 30 caracteres)!','error'); return; }
+      if (!mat)   { mostrarMsg('msg3','⚠ Selecione a matéria que mais ajudou!','error'); return; }
+      if (aplic.length < 20) { mostrarMsg('msg3','⚠ Explique a aplicação da matéria!','error'); return; }
+
+      // Salvar tudo
+      comercio.evolucao = { nome, ideia, materia: mat, aplicacao: aplic };
+      comercio.desafioCompleto = true;
+      DB.salvarComercio(comercio);
+
+      mostrarMsg('msg3','✔ Desafio Supremo concluído! Indo para o pódio...','success');
+      setTimeout(() => { window.location.href = 'podio.html'; }, 1800);
+    }
+
+    // ── UTILS ──
+    function mostrarMsg(id, texto, tipo) {
+      const el = document.getElementById(id);
+      el.textContent = texto;
+      el.className = 'msg ' + tipo + ' show';
+    }
+    function esconderMsg(id) {
+      document.getElementById(id).className = 'msg';
+    }
+  </script>
+
+<script src="visual.js" defer></script>
+</body>
+</html>
